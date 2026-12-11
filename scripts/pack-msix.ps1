@@ -105,6 +105,10 @@ try {
   foreach ($a in $requiredAssets) {
     Copy-Item (Join-Path $AssetsDir $a) (Join-Path $stage "Assets")
   }
+  # Variantes targetsize (avec ET sans _altform-unplated) : sans elles Windows
+  # dessine une plaque a la couleur d'accentuation derriere l'icone de la barre des taches.
+  Get-ChildItem (Join-Path $AssetsDir "Square44x44Logo.targetsize-*.png") -ErrorAction SilentlyContinue |
+    Copy-Item -Destination (Join-Path $stage "Assets")
 
   function Escape-Xml([string]$s) { return [System.Security.SecurityElement]::Escape($s) }
   $xName = Escape-Xml $IdentityName
@@ -137,7 +141,7 @@ try {
   </Capabilities>
   <Applications>
     <Application Id="App" Executable="$ExecutableName" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="$xDisplay" Description="$xDesc" BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
+      <uap:VisualElements DisplayName="$xDisplay" Description="$xDesc" BackgroundColor="#FFFFFF" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
     </Application>
   </Applications>
 </Package>
