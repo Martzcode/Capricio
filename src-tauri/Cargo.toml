@@ -1,6 +1,6 @@
 [package]
 name = "capricio"
-version = "2026.10.4"
+version = "2026.12.1"
 description = "Capricio - Application d'aide à la décision"
 authors = ["Martzcode"]
 edition = "2024"
