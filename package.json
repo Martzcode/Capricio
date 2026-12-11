@@ -19,8 +19,8 @@
     "@angular/forms": "^22.0.1",
     "@angular/platform-browser": "^22.0.1",
     "@angular/router": "^22.0.1",
-    "@tauri-apps/api": "^2",
-    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/api": "~2.12.3",
+    "@tauri-apps/plugin-dialog": "~2.8.4",
     "@tauri-apps/plugin-opener": "^2",
     "rxjs": "~7.8.2",
     "tslib": "^2.8.1"
