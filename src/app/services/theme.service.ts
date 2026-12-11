@@ -1,13 +1,19 @@
-import { Injectable, computed, effect, signal } from "@angular/core";
+import { Injectable, computed, effect, inject, signal } from "@angular/core";
+import { SettingsService } from "./settings.service";
 
 export type ThemeChoice = "light" | "dark" | "auto";
 export type EffectiveTheme = "light" | "dark";
 
-const STORAGE_KEY = "capricio.theme";
+const SETTING_KEY = "theme";
 
-/** F7a — Thème clair/sombre + détection système (§5.4, §9.4). Persisté en localStorage (migré vers table `settings` Étape 2). */
+function isChoice(v: string | null): v is ThemeChoice {
+  return v === "light" || v === "dark" || v === "auto";
+}
+
+/** F7a — Thème clair/sombre + détection système (§5.4, §9.4). Persisté dans la table `settings` (cache localStorage). */
 @Injectable({ providedIn: "root" })
 export class ThemeService {
+  private readonly settings = inject(SettingsService);
   readonly choice = signal<ThemeChoice>(this.readStored());
   private readonly systemQuery = window.matchMedia("(prefers-color-scheme: dark)");
   private readonly systemDark = signal(this.systemQuery.matches);
@@ -22,16 +28,17 @@ export class ThemeService {
     effect(() => {
       document.documentElement.dataset["theme"] = this.effective();
     });
+    // Valeur chargée depuis la base après le démarrage.
+    effect(() => {
+      const stored = this.settings.get(SETTING_KEY);
+      if (isChoice(stored)) this.choice.set(stored);
+    });
     this.systemQuery.addEventListener("change", (e) => this.systemDark.set(e.matches));
   }
 
   set(choice: ThemeChoice): void {
     this.choice.set(choice);
-    try {
-      localStorage.setItem(STORAGE_KEY, choice);
-    } catch {
-      /* stockage indisponible : le défaut auto s'applique */
-    }
+    void this.settings.set(SETTING_KEY, choice);
   }
 
   /** Bascule manuel clair ↔ sombre (depuis "auto", part du thème effectif). */
@@ -40,12 +47,7 @@ export class ThemeService {
   }
 
   private readStored(): ThemeChoice {
-    try {
-      const v = localStorage.getItem(STORAGE_KEY);
-      if (v === "light" || v === "dark" || v === "auto") return v;
-    } catch {
-      /* ignore */
-    }
-    return "auto";
+    const v = this.settings.get(SETTING_KEY);
+    return isChoice(v) ? v : "auto";
   }
 }

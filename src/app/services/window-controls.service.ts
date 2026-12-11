@@ -12,9 +12,7 @@ export class WindowControlsService {
    * V2 : `__TAURI_INTERNALS__` est toujours injecté ; `__TAURI__` seulement si
    * `app.withGlobalTauri=true` (non activé : moindre privilège §10.2).
    */
-  readonly isTauri =
-    typeof window !== "undefined" &&
-    ("__TAURI_INTERNALS__" in window || "__TAURI__" in window);
+  readonly isTauri = typeof window !== "undefined" && ("__TAURI_INTERNALS__" in window || "__TAURI__" in window);
   readonly isMaximized = signal(false);
 
   async refresh(): Promise<void> {

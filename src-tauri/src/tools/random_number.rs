@@ -50,7 +50,9 @@ mod tests {
 
     #[test]
     fn covers_binary_range() {
-        let seen: HashSet<_> = (0..100).map(|_| draw_number(5, 6, None).unwrap().value).collect();
+        let seen: HashSet<_> = (0..100)
+            .map(|_| draw_number(5, 6, None).unwrap().value)
+            .collect();
         assert_eq!(seen, HashSet::from([5, 6]));
     }
 

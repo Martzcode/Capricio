@@ -3,6 +3,7 @@ import { RouterLink } from "@angular/router";
 import { HistoryService } from "../../services/history.service";
 import { I18nService } from "../../services/i18n.service";
 import { NumberService } from "../../services/number.service";
+import { asInt, readReopen } from "../../services/reopen";
 import { ToastService } from "../../services/toast.service";
 
 /**
@@ -31,6 +32,16 @@ export class NumberComponent {
   private readonly drawn = new Set<number>();
   /** Saisie invalide en cours par borne (signalée au tirage, pas à chaque frappe). */
   private readonly invalid: Record<"min" | "max", string | null> = { min: null, max: null };
+
+  constructor() {
+    const r = readReopen();
+    const lo = r ? asInt(r.details["min"]) : null;
+    const hi = r ? asInt(r.details["max"]) : null;
+    if (lo !== null && hi !== null) {
+      this.min.set(lo);
+      this.max.set(hi);
+    }
+  }
 
   setBound(which: "min" | "max", raw: string): void {
     const text = raw.trim();
@@ -73,7 +84,7 @@ export class NumberComponent {
           this.toast.show(this.i18n.t("number.reset"), "info");
         }
         let guard = 0;
-        while (this.drawn.has(v) && guard++ < 100) v = (await this.drawFresh(lo, hi));
+        while (this.drawn.has(v) && guard++ < 100) v = await this.drawFresh(lo, hi);
         // Repli garanti : première valeur libre à partir de v (la plage n'est pas épuisée).
         for (let i = 0; this.drawn.has(v) && i < span; i++) v = v >= hi ? lo : v + 1;
         this.drawn.add(v);

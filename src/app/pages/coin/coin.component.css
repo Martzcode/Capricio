@@ -232,3 +232,9 @@
   opacity: 0.6;
   cursor: wait;
 }
+
+.streak {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}

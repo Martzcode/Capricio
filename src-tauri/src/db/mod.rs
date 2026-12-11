@@ -3,8 +3,9 @@
 //! (tenue à la fermeture brutale §13.2). V1 : `decision` + `settings`.
 //! Les tables détaillées V2 (`template`, `matrix_*`) viendront en migration.
 use chrono::Utc;
-use rusqlite::{params, Connection};
+use rusqlite::{Connection, params};
 use serde::Serialize;
+use std::collections::HashMap;
 use std::sync::Mutex;
 
 pub struct DbState(pub Mutex<Connection>);
@@ -82,7 +83,7 @@ pub fn list(conn: &Connection, limit: i64, offset: i64) -> Result<Vec<Decision>,
              FROM decision ORDER BY id DESC LIMIT ?1 OFFSET ?2",
         )
         .map_err(|e| format!("Historique illisible : {e}"))?;
-    stmt.query_map(params![limit.max(1).min(1000), offset.max(0)], |row| {
+    stmt.query_map(params![limit.clamp(1, 1000), offset.max(0)], |row| {
         Ok(Decision {
             id: row.get(0)?,
             type_outil: row.get(1)?,
@@ -109,6 +110,29 @@ pub fn clear(conn: &Connection) -> Result<(), String> {
     Ok(())
 }
 
+/// Réglages clé/valeur (thème, langue, tutoriel…) : table `settings`.
+pub fn get_settings(conn: &Connection) -> Result<HashMap<String, String>, String> {
+    let mut stmt = conn
+        .prepare("SELECT cle, valeur FROM settings")
+        .map_err(|e| format!("Réglages illisibles : {e}"))?;
+    stmt.query_map([], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+    })
+    .map_err(|e| format!("Réglages illisibles : {e}"))?
+    .collect::<Result<HashMap<_, _>, _>>()
+    .map_err(|e| format!("Réglages illisibles : {e}"))
+}
+
+pub fn set_setting(conn: &Connection, cle: &str, valeur: &str) -> Result<(), String> {
+    conn.execute(
+        "INSERT INTO settings(cle, valeur) VALUES (?1, ?2)
+         ON CONFLICT(cle) DO UPDATE SET valeur = excluded.valeur",
+        params![cle, valeur],
+    )
+    .map_err(|e| format!("Réglage non enregistré : {e}"))?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -122,7 +146,14 @@ mod tests {
     #[test]
     fn roundtrip_save_list_delete_clear() {
         let conn = mem();
-        let id = save(&conn, "coin", "", r#"{"labels":["Pile","Face"]}"#, r#"{"resume":"Pile"}"#).unwrap();
+        let id = save(
+            &conn,
+            "coin",
+            "",
+            r#"{"labels":["Pile","Face"]}"#,
+            r#"{"resume":"Pile"}"#,
+        )
+        .unwrap();
         assert!(id > 0);
         save(&conn, "number", "1–100", "{}", r#"{"resume":"42"}"#).unwrap();
         let all = list(&conn, 100, 0).unwrap();
@@ -143,6 +174,18 @@ mod tests {
             .query_row("SELECT version FROM schema_version", [], |r| r.get(0))
             .unwrap();
         assert_eq!(v, 1);
+    }
+
+    #[test]
+    fn settings_upsert_and_read() {
+        let conn = mem();
+        assert!(get_settings(&conn).unwrap().is_empty());
+        set_setting(&conn, "theme", "dark").unwrap();
+        set_setting(&conn, "theme", "light").unwrap();
+        set_setting(&conn, "lang", "en").unwrap();
+        let all = get_settings(&conn).unwrap();
+        assert_eq!(all.len(), 2);
+        assert_eq!(all["theme"], "light");
     }
 
     #[test]

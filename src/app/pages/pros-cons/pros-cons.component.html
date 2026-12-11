@@ -1,7 +1,21 @@
 <div class="pc-page">
   <div class="top-bar">
     <a class="home-btn" routerLink="/" [attr.aria-label]="i18n.t('common.home')" [title]="i18n.t('common.home')">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10.5V20h13v-9.5" /><path d="M10 20v-5h4v5" /></svg>
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 11.5 12 4l9 7.5" />
+        <path d="M5.5 10.5V20h13v-9.5" />
+        <path d="M10 20v-5h4v5" />
+      </svg>
     </a>
   </div>
   <h1>{{ i18n.t("pc.title") }}</h1>
@@ -70,9 +84,16 @@
     <section class="verdict" aria-live="polite" aria-atomic="true" [attr.aria-label]="i18n.t('pc.verdictAria')">
       <h2>{{ i18n.t("verdict." + ev.verdictKey) }}</h2>
       <div class="bar" aria-hidden="true">
-        <span class="pour" [style.width.%]="ev.scorePour + ev.scoreContre === 0 ? 50 : (ev.scorePour / (ev.scorePour + ev.scoreContre)) * 100"></span>
+        <span
+          class="pour"
+          [style.width.%]="
+            ev.scorePour + ev.scoreContre === 0 ? 50 : (ev.scorePour / (ev.scorePour + ev.scoreContre)) * 100
+          "
+        ></span>
       </div>
-      <p class="scores">{{ i18n.t("pc.scores", { pour: ev.scorePour, contre: ev.scoreContre, ecart: ev.ecartPct.toFixed(1) }) }}</p>
+      <p class="scores">
+        {{ i18n.t("pc.scores", { pour: ev.scorePour, contre: ev.scoreContre, ecart: ev.ecartPct.toFixed(1) }) }}
+      </p>
       <p class="disclaimer">{{ i18n.t("pc.disclaimer") }}</p>
     </section>
   }

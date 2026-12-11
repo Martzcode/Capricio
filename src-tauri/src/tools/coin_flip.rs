@@ -85,6 +85,6 @@ mod tests {
     fn trims_and_truncates_labels() {
         let long = "x".repeat(99);
         let r = flip(["  Pile  ".into(), long], None).unwrap();
-        assert_eq!(r.winner.chars().count() <= MAX_LABEL_LEN, true);
+        assert!(r.winner.chars().count() <= MAX_LABEL_LEN);
     }
 }

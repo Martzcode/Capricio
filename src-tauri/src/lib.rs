@@ -1,5 +1,6 @@
 // Commandes métier ajoutées à l'Étape 1 (tools::*) et Étape 3 (ipc::*) — cf. Plan-Developpement.
 mod db;
+mod export;
 mod tools;
 mod zoom_lock;
 
@@ -70,8 +71,17 @@ fn save_decision(
     donnees_entree: serde_json::Value,
     resultat: serde_json::Value,
 ) -> Result<i64, String> {
-    let conn = state.0.lock().map_err(|e| format!("Base verrouillée : {e}"))?;
-    db::save(&conn, &type_outil, &titre, &donnees_entree.to_string(), &resultat.to_string())
+    let conn = state
+        .0
+        .lock()
+        .map_err(|e| format!("Base verrouillée : {e}"))?;
+    db::save(
+        &conn,
+        &type_outil,
+        &titre,
+        &donnees_entree.to_string(),
+        &resultat.to_string(),
+    )
 }
 
 #[tauri::command]
@@ -80,26 +90,69 @@ fn get_history(
     limit: Option<i64>,
     offset: Option<i64>,
 ) -> Result<Vec<db::Decision>, String> {
-    let conn = state.0.lock().map_err(|e| format!("Base verrouillée : {e}"))?;
+    let conn = state
+        .0
+        .lock()
+        .map_err(|e| format!("Base verrouillée : {e}"))?;
     db::list(&conn, limit.unwrap_or(200), offset.unwrap_or(0))
 }
 
 #[tauri::command]
 fn delete_history_entry(state: State<db::DbState>, id: i64) -> Result<(), String> {
-    let conn = state.0.lock().map_err(|e| format!("Base verrouillée : {e}"))?;
+    let conn = state
+        .0
+        .lock()
+        .map_err(|e| format!("Base verrouillée : {e}"))?;
     db::delete(&conn, id)
 }
 
 #[tauri::command]
+fn get_settings(
+    state: State<db::DbState>,
+) -> Result<std::collections::HashMap<String, String>, String> {
+    let conn = state
+        .0
+        .lock()
+        .map_err(|e| format!("Base verrouillée : {e}"))?;
+    db::get_settings(&conn)
+}
+
+#[tauri::command]
+fn set_setting(state: State<db::DbState>, key: String, value: String) -> Result<(), String> {
+    if key.is_empty() || key.len() > 64 || value.len() > 1024 {
+        return Err("Réglage invalide.".into());
+    }
+    let conn = state
+        .0
+        .lock()
+        .map_err(|e| format!("Base verrouillée : {e}"))?;
+    db::set_setting(&conn, &key, &value)
+}
+
+/// Écrit un export (.json/.txt) à l'emplacement choisi dans le dialogue natif.
+#[tauri::command]
+fn write_export(path: String, content: String) -> Result<(), String> {
+    export::write(&path, &content)
+}
+
+#[tauri::command]
 fn clear_history(state: State<db::DbState>) -> Result<(), String> {
-    let conn = state.0.lock().map_err(|e| format!("Base verrouillée : {e}"))?;
+    let conn = state
+        .0
+        .lock()
+        .map_err(|e| format!("Base verrouillée : {e}"))?;
     db::clear(&conn)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init());
+    // Mémorise taille/position/état agrandi de la fenêtre entre deux lancements.
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_window_state::Builder::default().build());
+    builder
         .setup(|app| {
             let dir = app
                 .path()
@@ -119,7 +172,10 @@ pub fn run() {
             save_decision,
             get_history,
             delete_history_entry,
-            clear_history
+            clear_history,
+            get_settings,
+            set_setting,
+            write_export
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

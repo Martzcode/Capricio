@@ -1,7 +1,21 @@
 <div class="history-page">
   <div class="head">
     <a class="home-btn" routerLink="/" [attr.aria-label]="i18n.t('common.home')" [title]="i18n.t('common.home')">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10.5V20h13v-9.5" /><path d="M10 20v-5h4v5" /></svg>
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 11.5 12 4l9 7.5" />
+        <path d="M5.5 10.5V20h13v-9.5" />
+        <path d="M10 20v-5h4v5" />
+      </svg>
     </a>
     <button
       type="button"
@@ -17,14 +31,48 @@
   @if (history.entries().length === 0) {
     <p class="empty">{{ i18n.t("history.empty") }}</p>
   } @else {
+    <div class="toolbar">
+      <input
+        type="search"
+        class="search"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+        [placeholder]="i18n.t('history.search')"
+        [attr.aria-label]="i18n.t('history.search')"
+      />
+      <select
+        class="filter"
+        [value]="toolFilter()"
+        (change)="toolFilter.set($any($event.target).value)"
+        [attr.aria-label]="i18n.t('history.filter')"
+      >
+        <option value="">{{ i18n.t("history.filterAll") }}</option>
+        @for (o of toolOptions; track o.id) {
+          <option [value]="o.id">{{ i18n.t(o.key) }}</option>
+        }
+      </select>
+      <button type="button" class="export" (click)="export('json')">{{ i18n.t("history.exportJson") }}</button>
+      <button type="button" class="export" (click)="export('txt')">{{ i18n.t("history.exportTxt") }}</button>
+    </div>
+  }
+
+  @if (history.entries().length > 0 && filtered().length === 0) {
+    <p class="empty">{{ i18n.t("history.noMatch") }}</p>
+  } @else if (history.entries().length > 0) {
     <ol class="list">
-      @for (d of history.entries(); track d.id) {
+      @for (d of filtered(); track d.id) {
         <li class="item">
           <span class="tool">{{ d.tool }}</span>
-          <span class="body">
+          <button
+            type="button"
+            class="body"
+            (click)="reopen(d)"
+            [attr.aria-label]="i18n.t('history.reopenAria', { title: d.title || d.result })"
+            [title]="i18n.t('history.reopen')"
+          >
             <span class="title">{{ d.title || d.result }}</span>
             <span class="result">{{ d.result }}</span>
-          </span>
+          </button>
           <time>{{ d.at }}</time>
           <button
             type="button"
@@ -38,6 +86,9 @@
         </li>
       }
     </ol>
+    @if (history.hasMore()) {
+      <button type="button" class="more" (click)="loadMore()">{{ i18n.t("history.more") }}</button>
+    }
   }
 </div>
 

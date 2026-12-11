@@ -1,5 +1,6 @@
 import { Component, ElementRef, HostListener, OnInit, inject, signal } from "@angular/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { FocusTrapDirective } from "../../directives/focus-trap.directive";
 import { I18nService, LANGS, LANG_NAMES, Lang } from "../../services/i18n.service";
 import { ThemeService, ThemeChoice } from "../../services/theme.service";
 import { APP_VERSION } from "../../version";
@@ -14,6 +15,7 @@ const THEME_ORDER: ThemeChoice[] = ["light", "dark", "auto"];
  */
 @Component({
   selector: "app-titlebar",
+  imports: [FocusTrapDirective],
   templateUrl: "./titlebar.component.html",
   styleUrl: "./titlebar.component.css",
 })
@@ -80,6 +82,10 @@ export class TitlebarComponent implements OnInit {
     } else {
       window.open(url, "_blank", "noopener");
     }
+  }
+
+  onAboutBackdrop(event: MouseEvent): void {
+    if (event.target === event.currentTarget) this.closeAbout();
   }
 
   closeAbout(): void {

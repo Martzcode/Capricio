@@ -1,14 +1,21 @@
 import { Injectable, computed, inject, signal } from "@angular/core";
 import { invoke } from "@tauri-apps/api/core";
+import { save } from "@tauri-apps/plugin-dialog";
 import { I18nService } from "./i18n.service";
 
 /** Résumé affiché dans les récents (F1) et l'historique (F6), localisé à l'affichage. */
 export interface DecisionSummary {
   id: number;
+  /** Identifiant stable de l'outil (coin, number, draw, pros-cons) ; libellé brut pour les anciennes lignes. */
+  toolId: string;
   tool: string;
   title: string;
   result: string;
   at: string;
+  /** Date ISO de création. */
+  createdAt: string;
+  /** Données d'entrée enregistrées (pour rouvrir la décision). */
+  details: Record<string, unknown>;
 }
 
 /** Ligne brute SQLite (clés camelCase via `rename_all`). */
@@ -31,6 +38,8 @@ interface StoredDecision {
   result: Record<string, unknown>;
   rawResult: string;
 }
+
+const PAGE_SIZE = 200;
 
 const TOOL_LABELS: Record<string, string> = {
   coin: "tools.coin",
@@ -66,15 +75,66 @@ export class HistoryService {
   readonly entries = computed(() => this.all().map((d) => this.toSummary(d)));
   /** Les 3 dernières pour l'accueil (§5.1). */
   readonly recent3 = computed(() => this.entries().slice(0, 3));
+  /** Vrai s'il reste des décisions plus anciennes à charger. */
+  readonly hasMore = signal(false);
 
   /** Charge depuis SQLite au démarrage (échec silencieux hors Tauri). */
   async load(): Promise<void> {
     try {
-      const rows = await invoke<DecisionRow[]>("get_history", { limit: 200 });
+      const rows = await invoke<DecisionRow[]>("get_history", { limit: PAGE_SIZE });
       this.all.set(rows.map((r) => this.fromRow(r)));
+      this.hasMore.set(rows.length === PAGE_SIZE);
     } catch {
       this.all.set([]);
+      this.hasMore.set(false);
     }
+  }
+
+  /** Charge la page suivante (décisions plus anciennes). */
+  async loadMore(): Promise<void> {
+    const offset = this.all().length;
+    const rows = await invoke<DecisionRow[]>("get_history", { limit: PAGE_SIZE, offset });
+    this.all.update((list) => [...list, ...rows.map((r) => this.fromRow(r))]);
+    this.hasMore.set(rows.length === PAGE_SIZE);
+  }
+
+  /**
+   * Exporte l'historique complet (pas seulement la page chargée) en JSON ou texte.
+   * Sous Tauri : dialogue « Enregistrer sous » natif ; navigateur : téléchargement.
+   * Renvoie false si l'utilisateur annule.
+   */
+  async export(format: "json" | "txt"): Promise<boolean> {
+    while (this.hasMore()) await this.loadMore();
+    const list = this.entries();
+    const content =
+      format === "json"
+        ? JSON.stringify(
+            list.map((d) => ({
+              id: d.id,
+              tool: d.toolId,
+              title: d.title,
+              result: d.result,
+              date: d.createdAt,
+              details: d.details,
+            })),
+            null,
+            2,
+          )
+        : list.map((d) => `${d.at} | ${d.tool} | ${d.title || d.result} | ${d.result}`).join("\n") + "\n";
+    const name = `capricio-${new Date().toISOString().slice(0, 10)}.${format}`;
+    if ("__TAURI_INTERNALS__" in window) {
+      const path = await save({ defaultPath: name, filters: [{ name: format.toUpperCase(), extensions: [format] }] });
+      if (!path) return false;
+      await invoke("write_export", { path, content });
+      return true;
+    }
+    const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(url);
+    return true;
   }
 
   /** Sauvegarde auto après chaque décision (§13.2). `tool` = identifiant (coin, number, draw, pros-cons). */
@@ -148,6 +208,6 @@ export class HistoryService {
 
     const date = new Date(d.createdAt);
     const at = Number.isNaN(date.getTime()) ? d.createdAt : date.toLocaleString(this.i18n.locale());
-    return { id: d.id, tool, title, result, at };
+    return { id: d.id, toolId: d.tool, tool, title, result, at, createdAt: d.createdAt, details: d.details };
   }
 }

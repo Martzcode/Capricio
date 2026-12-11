@@ -1,8 +1,9 @@
-import { Injectable, computed, effect, signal } from "@angular/core";
+import { Injectable, computed, effect, inject, signal } from "@angular/core";
 import { de } from "../i18n/de";
 import { en } from "../i18n/en";
 import { es } from "../i18n/es";
 import { fr } from "../i18n/fr";
+import { SettingsService } from "./settings.service";
 
 export type Lang = "fr" | "en" | "es" | "de";
 
@@ -15,7 +16,7 @@ export const LANG_NAMES: Record<Lang, string> = {
 };
 const DICTS: Record<Lang, Record<string, string>> = { fr, en, es, de };
 const LOCALES: Record<Lang, string> = { fr: "fr-FR", en: "en-US", es: "es-ES", de: "de-DE" };
-const STORAGE_KEY = "capricio.lang";
+const SETTING_KEY = "lang";
 
 function isLang(v: string | null): v is Lang {
   return v === "fr" || v === "en" || v === "es" || v === "de";
@@ -28,29 +29,30 @@ function isLang(v: string | null): v is Lang {
  */
 @Injectable({ providedIn: "root" })
 export class I18nService {
+  private readonly settings = inject(SettingsService);
   readonly lang = signal<Lang>(this.readInitial());
   readonly locale = computed(() => LOCALES[this.lang()]);
 
   constructor() {
     effect(() => {
-      const l = this.lang();
-      try {
-        localStorage.setItem(STORAGE_KEY, l);
-      } catch {
-        /* stockage indisponible */
-      }
-      document.documentElement.lang = l;
+      document.documentElement.lang = this.lang();
+    });
+    // Valeur chargée depuis la base après le démarrage.
+    effect(() => {
+      const stored = this.settings.get(SETTING_KEY);
+      if (isLang(stored)) this.lang.set(stored);
     });
   }
 
   set(lang: Lang): void {
     this.lang.set(lang);
+    void this.settings.set(SETTING_KEY, lang);
   }
 
   /** Cycle FR → EN → ES → DE (bouton titlebar, sobre §3). */
   cycle(): void {
     const i = LANGS.indexOf(this.lang());
-    this.lang.set(LANGS[(i + 1) % LANGS.length]);
+    this.set(LANGS[(i + 1) % LANGS.length]);
   }
 
   /** Traduction + interpolation `{param}`. Réactif (lit le signal `lang`). */
@@ -69,12 +71,8 @@ export class I18nService {
   }
 
   private readInitial(): Lang {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (isLang(stored)) return stored;
-    } catch {
-      /* ignore */
-    }
+    const stored = this.settings.get(SETTING_KEY);
+    if (isLang(stored)) return stored;
     try {
       const nav = navigator.language.slice(0, 2).toLowerCase();
       if (isLang(nav)) return nav;

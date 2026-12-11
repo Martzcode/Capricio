@@ -1,7 +1,21 @@
 <div class="draw-page">
   <div class="top-bar">
     <a class="home-btn" routerLink="/" [attr.aria-label]="i18n.t('common.home')" [title]="i18n.t('common.home')">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10.5V20h13v-9.5" /><path d="M10 20v-5h4v5" /></svg>
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 11.5 12 4l9 7.5" />
+        <path d="M5.5 10.5V20h13v-9.5" />
+        <path d="M10 20v-5h4v5" />
+      </svg>
     </a>
   </div>
   <h1>{{ i18n.t("draw.title") }}</h1>
@@ -14,20 +28,27 @@
     (input)="setText($any($event.target).value)"
     [placeholder]="i18n.t('draw.placeholder')"
   ></textarea>
-  <p class="counter" aria-live="polite">{{ i18n.t(options().length === 1 ? "draw.counterOne" : "draw.counterOther", { count: options().length }) }}</p>
+  <p class="counter" aria-live="polite">
+    {{ i18n.t(options().length === 1 ? "draw.counterOne" : "draw.counterOther", { count: options().length }) }}
+  </p>
 
   <div class="opts">
     <div class="stepper" role="group" [attr.aria-label]="i18n.t('draw.stepper')">
-      <button type="button" (click)="stepCount(-1)" [disabled]="count() <= 1" [attr.aria-label]="i18n.t('draw.less')">−</button>
+      <button type="button" (click)="stepCount(-1)" [disabled]="count() <= 1" [attr.aria-label]="i18n.t('draw.less')">
+        −
+      </button>
       <span aria-live="polite">{{ i18n.t("draw.toDraw", { count: count(), max: maxCount() }) }}</span>
-      <button type="button" (click)="stepCount(1)" [disabled]="count() >= maxCount()" [attr.aria-label]="i18n.t('draw.more')">+</button>
+      <button
+        type="button"
+        (click)="stepCount(1)"
+        [disabled]="count() >= maxCount()"
+        [attr.aria-label]="i18n.t('draw.more')"
+      >
+        +
+      </button>
     </div>
     <label class="check">
-      <input
-        type="checkbox"
-        [checked]="withoutReplacement()"
-        (change)="toggleReplacement()"
-      />
+      <input type="checkbox" [checked]="withoutReplacement()" (change)="toggleReplacement()" />
       {{ i18n.t("draw.remove") }}
     </label>
   </div>
@@ -41,13 +62,15 @@
         }
       </ul>
       @if (withoutReplacement()) {
-        <p class="rest">{{ i18n.t(remainingCount() === 1 ? "draw.restOne" : "draw.restOther", { count: remainingCount() }) }}</p>
+        <p class="rest">
+          {{ i18n.t(remainingCount() === 1 ? "draw.restOne" : "draw.restOther", { count: remainingCount() }) }}
+        </p>
       }
     </section>
   }
 
   <div class="actions">
-    <button type="button" class="btn-primary" (click)="draw()">
+    <button type="button" class="btn-primary" (click)="draw()" [title]="i18n.t('draw.shortcut')">
       {{ winners().length > 0 ? i18n.t("draw.again") : i18n.t("draw.go") }}
     </button>
   </div>

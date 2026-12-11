@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { HistoryService } from "../../services/history.service";
 import { I18nService } from "../../services/i18n.service";
+import { readReopen } from "../../services/reopen";
 import { ProsConsArg, ProsConsEvaluation, ProsConsService } from "../../services/pros-cons.service";
 import { ToastService } from "../../services/toast.service";
 
@@ -49,6 +50,22 @@ export class ProsConsComponent {
     { key: "cons" as Camp, name: this.i18n.t("pc.cons"), args: this.cons() },
   ]);
 
+  constructor() {
+    const r = readReopen();
+    if (!r) return;
+    this.title.set(r.title);
+    const read = (v: unknown): ProsConsArg[] =>
+      (Array.isArray(v) ? v : []).flatMap((a: unknown) => {
+        const o = a as { label?: unknown; weight?: unknown };
+        const w = o?.weight;
+        return typeof o?.label === "string" && (w === 1 || w === 2 || w === 3) ? [{ label: o.label, weight: w }] : [];
+      });
+    const p = read(r.details["pros"]);
+    const c = read(r.details["cons"]);
+    if (p.length > 0) this.pros.set(p);
+    if (c.length > 0) this.cons.set(c);
+  }
+
   setTitle(value: string): void {
     this.title.set(value);
     this.evaluation.set(null);
@@ -76,11 +93,7 @@ export class ProsConsComponent {
 
   async evaluate(): Promise<void> {
     try {
-      const res = await this.evaluations.evaluate(
-        this.title(),
-        this.nonEmpty(this.pros()),
-        this.nonEmpty(this.cons()),
-      );
+      const res = await this.evaluations.evaluate(this.title(), this.nonEmpty(this.pros()), this.nonEmpty(this.cons()));
       this.evaluation.set(res);
       await this.history.add({
         tool: "pros-cons",

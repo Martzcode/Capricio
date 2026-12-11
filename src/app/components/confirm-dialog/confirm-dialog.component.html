@@ -1,18 +1,18 @@
-<div class="confirm-backdrop" (click)="cancelled.emit()">
-  <section
-    class="confirm"
-    role="alertdialog"
-    aria-modal="true"
-    [attr.aria-label]="title()"
-    (click)="$event.stopPropagation()"
-  >
+<div class="confirm-backdrop" role="presentation" (click)="onBackdrop($event)">
+  <section class="confirm" role="alertdialog" aria-modal="true" appFocusTrap tabindex="-1" [attr.aria-label]="title()">
     <h2>{{ title() }}</h2>
     <p>{{ message() }}</p>
     <div class="confirm-actions">
-      <button type="button" class="btn-ghost" (click)="cancelled.emit()" [attr.aria-label]="i18n.t('common.cancel')">
+      <button
+        type="button"
+        class="btn-ghost"
+        data-autofocus
+        (click)="cancelled.emit()"
+        [attr.aria-label]="i18n.t('common.cancel')"
+      >
         {{ cancelLabel() }}
       </button>
-      <button type="button" class="btn-primary" (click)="confirmed.emit()" autofocus>
+      <button type="button" class="btn-primary" (click)="confirmed.emit()">
         {{ confirmLabel() }}
       </button>
     </div>

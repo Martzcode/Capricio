@@ -5,15 +5,16 @@ import { RecentListComponent } from "../../components/recent-list/recent-list.co
 import { ToolTileComponent, ToolDef } from "../../components/tool-tile/tool-tile.component";
 import { HistoryService } from "../../services/history.service";
 import { I18nService } from "../../services/i18n.service";
+import { SettingsService } from "../../services/settings.service";
 import { ToastService } from "../../services/toast.service";
 
-const TUTORIAL_KEY = "capricio.hideTutorial";
+const TUTORIAL_KEY = "hideTutorial";
 
 /**
  * F1 — Écran d'accueil carrefour (§5.1, §14) : 4 outils max en 2 groupes
  * visuels Rapide/Réfléchi + 3 dernières décisions, sans scroll excessif.
  * Zéro friction : 1 clic par tuile, aucun blocage, tuto masquable (F7 : migrera
- * vers la table `settings` avec le thème à l'Étape 2).
+ * vers la table `settings`).
  */
 @Component({
   selector: "app-home",
@@ -25,25 +26,33 @@ export class HomeComponent {
   readonly history = inject(HistoryService);
   private readonly toast = inject(ToastService);
   readonly i18n = inject(I18nService);
-  readonly showTutorial = signal(!this.isTutorialHidden());
+  private readonly settings = inject(SettingsService);
+  readonly showTutorial = computed(() => this.settings.get(TUTORIAL_KEY) !== "1");
   readonly showClearConfirm = signal(false);
 
   readonly fastTools = computed<ToolDef[]>(() => [
     { id: "coin", title: this.i18n.t("tools.coin"), desc: this.i18n.t("tools.coinDesc"), icon: "◐", route: "/coin" },
-    { id: "number", title: this.i18n.t("tools.number"), desc: this.i18n.t("tools.numberDesc"), icon: "#", route: "/number" },
+    {
+      id: "number",
+      title: this.i18n.t("tools.number"),
+      desc: this.i18n.t("tools.numberDesc"),
+      icon: "#",
+      route: "/number",
+    },
     { id: "draw", title: this.i18n.t("tools.draw"), desc: this.i18n.t("tools.drawDesc"), icon: "☰", route: "/draw" },
   ]);
   readonly slowTools = computed<ToolDef[]>(() => [
-    { id: "pros-cons", title: this.i18n.t("tools.prosCons"), desc: this.i18n.t("tools.prosConsDesc"), icon: "±", route: "/pros-cons" },
+    {
+      id: "pros-cons",
+      title: this.i18n.t("tools.prosCons"),
+      desc: this.i18n.t("tools.prosConsDesc"),
+      icon: "±",
+      route: "/pros-cons",
+    },
   ]);
 
   dismissTutorial(): void {
-    try {
-      localStorage.setItem(TUTORIAL_KEY, "1");
-    } catch {
-      /* stockage indisponible : le bandeau reviendra */
-    }
-    this.showTutorial.set(false);
+    void this.settings.set(TUTORIAL_KEY, "1");
   }
 
   /** Corbeille "Tout l'historique" : effacement complet après confirmation (F6 §5.3). */
@@ -59,13 +68,5 @@ export class HomeComponent {
       this.toast.show(this.i18n.t("history.clearError"), "error");
     }
     this.showClearConfirm.set(false);
-  }
-
-  private isTutorialHidden(): boolean {
-    try {
-      return localStorage.getItem(TUTORIAL_KEY) === "1";
-    } catch {
-      return false;
-    }
   }
 }

@@ -64,8 +64,18 @@ fn checked_args(args: &[Arg], lang: Option<&str>) -> Result<Vec<u32>, String> {
 fn verdicts(lang: Option<&str>) -> (&'static str, &'static str, &'static str, &'static str) {
     match lang.unwrap_or("fr") {
         "en" => ("Rather for", "Rather against", "Balanced", "Undecided"),
-        "es" => ("Más bien a favor", "Más bien en contra", "Equilibrado", "Indeciso"),
-        "de" => ("Eher dafür", "Eher dagegen", "Ausgeglichen", "Unentschieden"),
+        "es" => (
+            "Más bien a favor",
+            "Más bien en contra",
+            "Equilibrado",
+            "Indeciso",
+        ),
+        "de" => (
+            "Eher dafür",
+            "Eher dagegen",
+            "Ausgeglichen",
+            "Unentschieden",
+        ),
         _ => ("Plutôt pour", "Plutôt contre", "Équilibré", "Indécis"),
     }
 }
@@ -154,16 +164,26 @@ mod tests {
     #[test]
     fn balanced_under_threshold() {
         // écart = 1/19 ≈ 5,3 % → Équilibré
-        let r = evaluate("X", &[arg("a", 3), arg("b", 3), arg("c", 3), arg("d", 1)], &[arg("z", 3), arg("y", 3), arg("x", 3)], None)
-            .unwrap();
+        let r = evaluate(
+            "X",
+            &[arg("a", 3), arg("b", 3), arg("c", 3), arg("d", 1)],
+            &[arg("z", 3), arg("y", 3), arg("x", 3)],
+            None,
+        )
+        .unwrap();
         assert_eq!(r.verdict, "Équilibré");
     }
 
     #[test]
     fn just_over_threshold() {
         // écart = 2/18 ≈ 11,1 % → Plutôt pour
-        let r = evaluate("X", &[arg("a", 3), arg("b", 3), arg("c", 3), arg("d", 1)], &[arg("z", 3), arg("y", 3), arg("x", 2)], None)
-            .unwrap();
+        let r = evaluate(
+            "X",
+            &[arg("a", 3), arg("b", 3), arg("c", 3), arg("d", 1)],
+            &[arg("z", 3), arg("y", 3), arg("x", 2)],
+            None,
+        )
+        .unwrap();
         assert_eq!(r.verdict, "Plutôt pour");
     }
 

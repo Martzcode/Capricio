@@ -4,6 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { TitlebarComponent } from "./components/titlebar/titlebar.component";
 import { ToastComponent } from "./components/toast/toast.component";
 import { HistoryService } from "./services/history.service";
+import { SettingsService } from "./services/settings.service";
 
 /** Shell applicatif : titlebar custom + contenu routé (§5.4, §14). */
 @Component({
@@ -15,6 +16,7 @@ import { HistoryService } from "./services/history.service";
 export class AppComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly history = inject(HistoryService);
+  private readonly settings = inject(SettingsService);
   private readonly stopZoom: Array<() => void> = [];
 
   /** §5.4 : Échap revient toujours à l'accueil. */
@@ -23,7 +25,11 @@ export class AppComponent implements OnInit, OnDestroy {
     // Échap ferme d'abord dialogue/menu ouvert (et ne quitte pas un champ de saisie).
     if (document.querySelector(".confirm-backdrop, .about-backdrop, .lang-menu")) return;
     const active = document.activeElement;
-    if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || active instanceof HTMLSelectElement) {
+    if (
+      active instanceof HTMLInputElement ||
+      active instanceof HTMLTextAreaElement ||
+      active instanceof HTMLSelectElement
+    ) {
       active.blur();
       return;
     }
@@ -33,6 +39,8 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Verrou anti-zoom natif (Linux/WebKitGTK, no-op ailleurs et hors Tauri).
     invoke("init_zoom_lock").catch(() => undefined);
+    // Réglages persistés (thème, langue, tutoriel) : base SQLite, migration du localStorage.
+    void this.settings.load();
     // Historique persisté (échec silencieux hors Tauri → mémoire vide).
     void this.history.load();
     // Zoom désactivé : layout fixe (§14 densité maîtrisée). Couvre le pincement
@@ -44,7 +52,6 @@ export class AppComponent implements OnInit, OnDestroy {
     // (script d'initialisation) — on l'intercepte donc avant lui.
     const ctrlZoom = (e: Event): void => {
       if ((e as WheelEvent).ctrlKey) {
-        // eslint-disable-next-line no-console
         console.debug(`[zoom-block] ${e.type} +Ctrl intercepté`);
         e.preventDefault();
         e.stopPropagation();
@@ -54,7 +61,6 @@ export class AppComponent implements OnInit, OnDestroy {
       // Pincement tactile natif (2+ doigts) : consommé ici, jamais transmis
       // au geste de zoom du WebView. Le défilement à 1 doigt reste intact.
       if (e.touches.length > 1) {
-        // eslint-disable-next-line no-console
         console.debug(`[zoom-block] tactile ${e.touches.length} doigts intercepté`);
         e.preventDefault();
       }
@@ -84,7 +90,6 @@ export class AppComponent implements OnInit, OnDestroy {
     const vv = window.visualViewport;
     const watchZoom = (): void => {
       if (vv && vv.scale !== 1) {
-        // eslint-disable-next-line no-console
         console.warn(`[zoom] ZOOM ACTIF ×${vv.scale} (contourné nos blocages)`);
       }
     };

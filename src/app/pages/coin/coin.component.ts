@@ -3,6 +3,7 @@ import { RouterLink } from "@angular/router";
 import { CoinService, CoinResult } from "../../services/coin.service";
 import { HistoryService } from "../../services/history.service";
 import { I18nService } from "../../services/i18n.service";
+import { asStringArray, readReopen } from "../../services/reopen";
 import { ToastService } from "../../services/toast.service";
 
 const FLIP_MS = 700;
@@ -27,13 +28,25 @@ export class CoinComponent {
   readonly labelB = signal(this.i18n.t("coin.defaultB"));
   readonly result = signal<CoinResult | null>(null);
   readonly flipping = signal(false);
+  /** Série en cours : nombre de fois de suite où le même côté est sorti. */
+  readonly streak = signal(0);
   /** Côté gagnant : 0 = Pile (logo), 1 = Face (nom). Détermine la face visible. */
   readonly wonSide = signal<0 | 1 | null>(null);
   readonly showBack = computed(() => this.wonSide() === 1);
 
+  constructor() {
+    const r = readReopen();
+    const labels = r ? asStringArray(r.details["labels"]) : [];
+    if (labels.length === 2) {
+      this.labelA.set(labels[0]);
+      this.labelB.set(labels[1]);
+    }
+  }
+
   setLabel(which: 0 | 1, value: string): void {
     if (which === 0) this.labelA.set(value);
     else this.labelB.set(value);
+    this.streak.set(0);
   }
 
   async flip(): Promise<void> {
@@ -45,6 +58,7 @@ export class CoinComponent {
       // Suspens = durée de l'animation ; nul si animations désactivées.
       const wait = this.animationsOff() ? 0 : FLIP_MS;
       setTimeout(() => {
+        this.streak.update((n) => (this.result()?.winner === res.winner ? n + 1 : 1));
         this.result.set(res);
         this.wonSide.set(res.index === 1 ? 1 : 0);
         this.flipping.set(false);
