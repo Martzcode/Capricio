@@ -66,6 +66,8 @@ export const de: Record<string, string> = {
   "coin.replay": "Nochmal",
   "coin.hint": "Klicken Sie auf Werfen",
   "coin.spinning": "Münze rotiert",
+  "coin.clickToFlip": "Münze werfen",
+  "coin.recent": "Letzte Würfe",
   "coin.streak": "{count}-mal hintereinander",
   "coin.error": "Ziehung nicht möglich.",
 

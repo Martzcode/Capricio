@@ -44,16 +44,29 @@
   </form>
 
   <div class="stage" aria-live="polite" aria-atomic="true">
-    <div class="piece" [class.spinning]="flipping()" [class.landed]="result() && !flipping()">
-      <div class="flip" aria-hidden="true" [class.show-back]="showBack()">
-        <div class="face front">
-          <img src="assets/logo.png" alt="" draggable="false" />
-        </div>
-        <div class="face back">
-          <span class="coin-name">Capricio</span>
-        </div>
-      </div>
-    </div>
+    <button
+      type="button"
+      class="coin-btn"
+      (click)="flip()"
+      [disabled]="flipping()"
+      [attr.aria-label]="i18n.t('coin.clickToFlip')"
+      [title]="i18n.t('coin.clickToFlip')"
+    >
+      <span class="shadow" [class.spinning]="flipping()" [class.landed]="result() && !flipping()"></span>
+      <span class="toss" [class.spinning]="flipping()" [class.landed]="result() && !flipping()">
+        <span class="flip" aria-hidden="true" [style.--rot.deg]="rotation()">
+          @for (z of layers; track z) {
+            <span class="edge" [class.alt]="$index % 2 === 1" [style.--z.px]="z"></span>
+          }
+          <span class="face front">
+            <img src="assets/logo.png" alt="" draggable="false" />
+          </span>
+          <span class="face back">
+            <span class="coin-name">Capricio</span>
+          </span>
+        </span>
+      </span>
+    </button>
     @if (flipping()) {
       <p class="hint">{{ i18n.t("coin.spinning") }}</p>
     } @else if (result()) {
@@ -63,6 +76,21 @@
       }
     } @else {
       <p class="hint">{{ i18n.t("coin.hint") }}</p>
+    }
+    @if (recent().length > 0) {
+      <ul class="recent" [attr.aria-label]="i18n.t('coin.recent')">
+        @for (r of recent(); track r.n) {
+          <li
+            class="dot"
+            [class.side0]="r.side === 0"
+            [class.side1]="r.side === 1"
+            [class.latest]="$last"
+            [title]="r.label"
+          >
+            {{ r.initial }}
+          </li>
+        }
+      </ul>
     }
   </div>
 

@@ -1,7 +1,7 @@
 .coin-page {
   max-width: 520px;
   margin: 0 auto;
-  padding: 8px 4px 24px;
+  padding: 8px 4px 12px;
   text-align: center;
 }
 
@@ -36,7 +36,7 @@
 }
 
 .coin-page h1 {
-  margin: 0 0 16px;
+  margin: 0 0 8px;
   font-size: 1.4rem;
 }
 
@@ -44,7 +44,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 8px;
   text-align: left;
 }
 
@@ -81,145 +81,237 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  min-height: 190px;
-  justify-content: center;
+  gap: 6px;
+  padding-top: 20px; /* le saut passe au-dessus du reste de la page */
+  justify-content: flex-start;
 }
 
-/* Pièce 100 % aplats (§14 : aucun dégradé) teintée par le thème :
-   --accent / --accent-soft (bleu en clair, orange en sombre). */
-.piece {
+/* Pièce 3D 100 % aplats (§14 : aucun dégradé), teintée par le thème :
+   --accent / --accent-soft (bleu en clair, orange en sombre).
+   Le disque est empilé en tranches (tranche visible quand la pièce est de profil). */
+.coin-btn {
+  --size: min(156px, 42vw);
+  z-index: 5;
+  margin-bottom: 22px; /* place pour l'ombre au sol */
+  --thick: 14px;
   --coin-hi: rgb(255 255 255 / 0.9);
   --coin-lo: rgb(0 0 0 / 0.3);
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 124px;
-  height: 124px;
-  overflow: hidden;
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: none;
   border-radius: 50%;
-  background: var(--accent-soft);
-  border: 4px solid var(--accent);
-  box-shadow:
-    var(--shadow-md),
-    inset 0 0 0 6px var(--surface),
-    inset 0 0 0 8px var(--accent);
+  background: none;
   color: var(--accent);
-  text-shadow:
-    0 1px 0 var(--coin-hi),
-    0 -1px 1px var(--coin-lo);
+  perspective: 800px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
 }
 
-:host-context([data-theme="dark"]) .piece {
+.coin-btn:hover:not(:disabled) {
+  transform: scale(1.04);
+}
+
+.coin-btn:disabled {
+  cursor: default;
+}
+
+:host-context([data-theme="dark"]) .coin-btn {
   --coin-hi: rgb(255 255 255 / 0.28);
   --coin-lo: rgb(0 0 0 / 0.6);
 }
 
-/* Recto/verso : le verso est retourné, une seule face visible à la fois. */
+/* Ombre au sol : rétrécit et s'éclaircit quand la pièce monte. */
+.shadow {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: -26px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.28);
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+.toss,
 .flip {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
 }
 
-.flip.show-back {
-  transform: rotateY(180deg);
+.flip {
+  transform: rotateX(var(--rot, 0deg));
+  transition: transform 0.9s cubic-bezier(0.2, 0.6, 0.25, 1);
 }
 
+.edge,
 .face {
   position: absolute;
   inset: 0;
+  border-radius: 50%;
+}
+
+/* Tranche : disques empilés, un sur deux plus sombre (côté cannelé). */
+.edge {
+  background: var(--accent);
+  transform: translateZ(var(--z));
+}
+
+.edge.alt {
+  background: color-mix(in srgb, var(--accent) 72%, black);
+}
+
+.face {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  overflow: hidden;
+  background: var(--accent-soft);
+  border: calc(var(--size) * 0.032) solid var(--accent);
+  box-shadow:
+    inset 0 0 0 calc(var(--size) * 0.048) var(--surface),
+    inset 0 0 0 calc(var(--size) * 0.064) var(--accent);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  text-shadow:
+    0 1px 0 var(--coin-hi),
+    0 -1px 1px var(--coin-lo);
+}
+
+.face.front {
+  transform: translateZ(calc(var(--thick) / 2));
 }
 
 .face.back {
-  transform: rotateY(180deg);
+  transform: rotateX(180deg) translateZ(calc(var(--thick) / 2));
 }
 
 .face img {
   display: block;
-  width: 74px;
-  height: 74px;
+  width: 60%;
+  height: 60%;
+  object-fit: contain;
 }
 
 .coin-name {
-  font-size: 1rem;
+  font-size: calc(var(--size) * 0.115);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 /* Jante perlée façon pièce de monnaie. */
-.piece::before {
+.face::before {
   content: "";
   position: absolute;
-  inset: 18px;
+  inset: 14%;
   border-radius: 50%;
   border: 3px dotted var(--accent);
   opacity: 0.75;
   pointer-events: none;
 }
 
-/* Reflet verrier statique (suit la pièce pendant le vol). */
-.piece::after {
+/* Reflet verrier. */
+.face::after {
   content: "";
   position: absolute;
-  inset: 8px;
+  inset: 6%;
   border-radius: 50%;
-  border: 6px solid transparent;
+  border: calc(var(--size) * 0.04) solid transparent;
   border-top-color: rgb(255 255 255 / 0.45);
   border-left-color: rgb(255 255 255 / 0.16);
   transform: rotate(-32deg);
   pointer-events: none;
 }
 
-/* La pièce ENTIÈRE tourne (jante, perles et reflet compris). */
-.piece.spinning {
-  animation: coin-spin 0.7s ease-in-out;
+/* Vol : saut haut, la pièce grossit vers le spectateur puis retombe. */
+.toss.spinning {
+  animation: coin-toss 0.9s linear;
 }
 
-/* Petit rebond à l'atterrissage. */
-.piece.landed {
-  animation: coin-land 0.35s ease-out;
+.shadow.spinning {
+  animation: shadow-toss 0.9s linear;
 }
 
-@keyframes coin-spin {
+/* Atterrissage : rebonds amortis. */
+.toss.landed {
+  animation: coin-bounce 0.55s linear;
+}
+
+.shadow.landed {
+  animation: shadow-bounce 0.55s linear;
+}
+
+@keyframes coin-toss {
   0% {
-    transform: translateY(0) rotateY(0);
+    transform: translateY(0) scale(1);
+    animation-timing-function: cubic-bezier(0.25, 0.7, 0.4, 1);
   }
-  30% {
-    transform: translateY(-18px) rotateY(540deg);
+  48% {
+    transform: translateY(calc(var(--size) * -0.42)) scale(1.28);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
   }
   100% {
-    transform: translateY(0) rotateY(1080deg);
+    transform: translateY(0) scale(1);
   }
 }
 
-@keyframes coin-land {
-  0% {
-    transform: scale(0.6);
-  }
-  60% {
-    transform: scale(1.08);
-  }
+@keyframes shadow-toss {
+  0%,
   100% {
     transform: scale(1);
+    opacity: 1;
+  }
+  48% {
+    transform: scale(0.55);
+    opacity: 0.35;
+  }
+}
+
+@keyframes coin-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  25% {
+    transform: translateY(calc(var(--size) * -0.1)) scale(1.04);
+  }
+  50% {
+    transform: translateY(0) scale(1);
+  }
+  72% {
+    transform: translateY(calc(var(--size) * -0.03)) scale(1.01);
+  }
+}
+
+@keyframes shadow-bounce {
+  0%,
+  50%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  25% {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  72% {
+    transform: scale(0.95);
+    opacity: 0.9;
   }
 }
 
 .winner {
   margin: 0;
-  padding: 6px 22px;
+  padding: 2px 22px;
   border: 2px solid var(--accent);
   border-radius: var(--radius-lg);
   background: var(--accent-soft);
-  font-size: 1.8rem;
+  font-size: 1.6rem;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -230,7 +322,7 @@
 }
 
 .actions {
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .actions .btn-primary:disabled {
@@ -242,4 +334,43 @@
   margin: 0;
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+/* Derniers lancers : une pastille par résultat (initiale du côté sorti). */
+.recent {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.dot.side0 {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.dot.side1 {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.dot.latest {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
 }

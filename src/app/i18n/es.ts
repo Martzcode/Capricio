@@ -66,6 +66,8 @@ export const es: Record<string, string> = {
   "coin.replay": "Repetir",
   "coin.hint": "Clic en Lanzar",
   "coin.spinning": "Moneda girando",
+  "coin.clickToFlip": "Lanzar la moneda",
+  "coin.recent": "Últimos lanzamientos",
   "coin.streak": "{count} seguidas",
   "coin.error": "Sorteo imposible.",
 

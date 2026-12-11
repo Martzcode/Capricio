@@ -66,6 +66,8 @@ export const fr: Record<string, string> = {
   "coin.replay": "Rejouer",
   "coin.hint": "Cliquez sur Lancer",
   "coin.spinning": "Pièce en rotation",
+  "coin.clickToFlip": "Lancer la pièce",
+  "coin.recent": "Derniers lancers",
   "coin.streak": "{count} fois de suite",
   "coin.error": "Tirage impossible.",
 
