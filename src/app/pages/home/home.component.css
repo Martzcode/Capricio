@@ -8,38 +8,6 @@
   padding: 8px 4px 24px;
 }
 
-.tutorial {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  background: var(--accent-soft);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  font-size: 0.9rem;
-}
-
-.tutorial p {
-  margin: 0;
-}
-
-.tutorial button {
-  flex: 0 0 auto;
-  padding: 7px 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: inherit;
-  font: inherit;
-  font-size: 0.82rem;
-  cursor: pointer;
-}
-
-.tutorial button:hover {
-  border-color: var(--accent);
-}
-
 .group-title {
   display: flex;
   align-items: center;

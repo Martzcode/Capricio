@@ -106,6 +106,16 @@ fn delete_history_entry(state: State<db::DbState>, id: i64) -> Result<(), String
     db::delete(&conn, id)
 }
 
+/// Annulation d'une suppression : réinsère la ligne avec son id et sa date d'origine.
+#[tauri::command]
+fn restore_decision(state: State<db::DbState>, decision: db::Decision) -> Result<(), String> {
+    let conn = state
+        .0
+        .lock()
+        .map_err(|e| format!("Base verrouillée : {e}"))?;
+    db::restore(&conn, &decision)
+}
+
 #[tauri::command]
 fn get_settings(
     state: State<db::DbState>,
@@ -175,7 +185,8 @@ pub fn run() {
             clear_history,
             get_settings,
             set_setting,
-            write_export
+            write_export,
+            restore_decision
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

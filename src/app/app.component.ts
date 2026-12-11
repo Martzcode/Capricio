@@ -23,7 +23,7 @@ export class AppComponent implements OnInit, OnDestroy {
   @HostListener("document:keydown.escape")
   goHome(): void {
     // Échap ferme d'abord dialogue/menu ouvert (et ne quitte pas un champ de saisie).
-    if (document.querySelector(".confirm-backdrop, .about-backdrop, .lang-menu")) return;
+    if (document.querySelector(".confirm-backdrop, .about-backdrop, .onboarding-backdrop, .lang-menu")) return;
     const active = document.activeElement;
     if (
       active instanceof HTMLInputElement ||

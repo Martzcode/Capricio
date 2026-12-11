@@ -4,7 +4,8 @@ import { I18nService } from "./i18n.service";
 
 export interface ProsConsArg {
   label: string;
-  weight: 1 | 2 | 3;
+  /** Poids de 1 (faible) à 10 (déterminant). */
+  weight: number;
 }
 
 export interface ProsConsEvaluation {
@@ -12,6 +13,8 @@ export interface ProsConsEvaluation {
   scoreContre: number;
   ecartPct: number;
   verdict: string;
+  topPour: string | null;
+  topContre: string | null;
   verdictKey: "for" | "against" | "balanced" | "undecided";
 }
 

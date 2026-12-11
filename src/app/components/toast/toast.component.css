@@ -12,7 +12,30 @@
   box-shadow: var(--shadow-md);
   font-size: 0.88rem;
   font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   animation: toast-in 0.15s ease-out;
+}
+
+.toast-action {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toast-action:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.toast-action:focus-visible {
+  outline-color: var(--accent-contrast);
 }
 
 .toast.leaving {

@@ -1,13 +1,4 @@
 <div class="home">
-  @if (showTutorial()) {
-    <section class="tutorial" aria-label="Premiers pas">
-      <p>
-        <strong>{{ i18n.t("home.tutoLead") }}</strong> {{ i18n.t("home.tutoRest") }}
-      </p>
-      <button type="button" (click)="dismissTutorial()">{{ i18n.t("home.tutoOk") }}</button>
-    </section>
-  }
-
   <section aria-labelledby="fast-title">
     <h2 id="fast-title" class="group-title">
       <span class="group-dot fast" aria-hidden="true"></span>{{ i18n.t("home.fast") }}
@@ -74,4 +65,8 @@
     (confirmed)="confirmClear()"
     (cancelled)="showClearConfirm.set(false)"
   />
+}
+
+@if (showTutorial()) {
+  <app-onboarding (finished)="dismissTutorial()" (tryExample)="tryExample()" />
 }

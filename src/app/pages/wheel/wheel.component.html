@@ -1,0 +1,85 @@
+<div class="wheel-page">
+  <div class="top-bar">
+    <a class="home-btn" routerLink="/" [attr.aria-label]="i18n.t('common.home')" [title]="i18n.t('common.home')">
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 11.5 12 4l9 7.5" />
+        <path d="M5.5 10.5V20h13v-9.5" />
+        <path d="M10 20v-5h4v5" />
+      </svg>
+    </a>
+  </div>
+  <h1>{{ i18n.t("tools.wheel") }}</h1>
+
+  <div class="layout">
+    <div class="stage">
+      <div class="pointer" aria-hidden="true"></div>
+      <div
+        class="disc"
+        role="img"
+        [attr.aria-label]="i18n.t('wheel.aria')"
+        [style.transform]="'rotate(' + rotation() + 'deg)'"
+        [style.transition-duration.ms]="spinMs()"
+      >
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          @if (segments().length === 0) {
+            <circle cx="100" cy="100" r="96" class="empty" />
+          }
+          @for (s of segments(); track $index) {
+            <path [attr.d]="s.path" class="seg" [class]="'seg ' + s.tone" />
+            <text
+              [attr.transform]="s.labelTransform"
+              x="188"
+              y="100"
+              text-anchor="end"
+              dominant-baseline="middle"
+              [attr.font-size]="fontSize()"
+              [class]="'lbl ' + s.tone"
+            >
+              {{ s.label }}
+            </text>
+          }
+          <circle cx="100" cy="100" r="7" class="hub" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="panel">
+      <label class="list-label" for="wheel-options">{{ i18n.t("wheel.listLabel") }}</label>
+      <textarea
+        id="wheel-options"
+        rows="8"
+        [value]="rawText()"
+        [disabled]="spinning()"
+        (input)="setText($any($event.target).value)"
+        [placeholder]="i18n.t('draw.placeholder')"
+      ></textarea>
+      <p class="counter" aria-live="polite">
+        {{ i18n.t(options().length === 1 ? "draw.counterOne" : "draw.counterOther", { count: options().length }) }}
+      </p>
+
+      <div class="result-slot" aria-live="polite" aria-atomic="true">
+        @if (spinning()) {
+          <p class="hint">{{ i18n.t("wheel.spinning") }}</p>
+        } @else if (winner(); as w) {
+          <p class="winner reveal">{{ w }}</p>
+        }
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" (click)="spin()" [disabled]="spinning()">
+          {{ winner() ? i18n.t("wheel.again") : i18n.t("wheel.spin") }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

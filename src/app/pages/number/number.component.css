@@ -104,10 +104,32 @@
 
 .big {
   margin: 0;
+  min-width: 3ch;
+  padding: 8px 28px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  font-variant-numeric: tabular-nums;
   font-size: 4rem;
   font-weight: 700;
   color: var(--accent);
   line-height: 1;
+}
+
+.big.rolling {
+  opacity: 0.7;
+}
+
+.err {
+  color: var(--danger);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.bounds input[aria-invalid="true"] {
+  border-color: var(--danger);
 }
 
 .hint {

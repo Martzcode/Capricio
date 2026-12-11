@@ -1,0 +1,49 @@
+<div class="onboarding-backdrop" role="presentation">
+  <section
+    class="onboarding"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="onboarding-title"
+    appFocusTrap
+    tabindex="-1"
+  >
+    <img class="logo" src="assets/logo.png" alt="" draggable="false" />
+    @if (step() === 0) {
+      <h2 id="onboarding-title">{{ i18n.t("onboarding.title") }}</h2>
+      <p>{{ i18n.t("onboarding.p1") }}</p>
+      <p class="muted">{{ i18n.t("onboarding.p2") }}</p>
+    } @else {
+      <h2 id="onboarding-title">{{ i18n.t("onboarding.step2Title") }}</h2>
+      <ul class="kinds">
+        <li>
+          <strong>{{ i18n.t("home.fast") }}</strong>
+          <span>{{ i18n.t("onboarding.fast") }}</span>
+        </li>
+        <li>
+          <strong>{{ i18n.t("home.slow") }}</strong>
+          <span>{{ i18n.t("onboarding.slow") }}</span>
+        </li>
+      </ul>
+      <p class="muted">{{ i18n.t("onboarding.tip") }}</p>
+    }
+
+    <div class="dots" aria-hidden="true">
+      <span class="dot" [class.on]="step() === 0"></span>
+      <span class="dot" [class.on]="step() === 1"></span>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="skip" (click)="finished.emit()">{{ i18n.t("onboarding.skip") }}</button>
+      @if (step() === 0) {
+        <button type="button" class="btn-primary" data-autofocus (click)="step.set(1)">
+          {{ i18n.t("onboarding.next") }}
+        </button>
+      } @else {
+        <button type="button" class="alt" (click)="tryExample.emit()">{{ i18n.t("onboarding.example") }}</button>
+        <button type="button" class="btn-primary" data-autofocus (click)="finished.emit()">
+          {{ i18n.t("onboarding.start") }}
+        </button>
+      }
+    </div>
+  </section>
+</div>

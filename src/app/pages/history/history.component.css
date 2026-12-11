@@ -1,5 +1,5 @@
 .history-page {
-  max-width: 720px;
+  max-width: 1000px;
   margin: 0 auto;
   padding: 8px 4px 24px;
 }
@@ -72,8 +72,8 @@
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;

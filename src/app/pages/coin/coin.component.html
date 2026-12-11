@@ -57,7 +57,7 @@
     @if (flipping()) {
       <p class="hint">{{ i18n.t("coin.spinning") }}</p>
     } @else if (result()) {
-      <p class="winner">{{ result()?.winner }}</p>
+      <p class="winner reveal">{{ result()?.winner }}</p>
       @if (streak() >= 2) {
         <p class="streak">{{ i18n.t("coin.streak", { count: streak() }) }}</p>
       }

@@ -45,6 +45,7 @@ const TOOL_LABELS: Record<string, string> = {
   coin: "tools.coin",
   number: "tools.number",
   draw: "tools.draw",
+  wheel: "tools.wheel",
   "pros-cons": "tools.prosCons",
 };
 
@@ -168,9 +169,25 @@ export class HistoryService {
     }
   }
 
-  async remove(id: number): Promise<void> {
+  /** Supprime une décision ; renvoie la fonction qui la restaure (même id, même date). */
+  async remove(id: number): Promise<() => Promise<void>> {
+    const item = this.all().find((d) => d.id === id);
     await invoke("delete_history_entry", { id });
     this.all.update((list) => list.filter((d) => d.id !== id));
+    return async () => {
+      if (!item) return;
+      await invoke("restore_decision", {
+        decision: {
+          id: item.id,
+          typeOutil: item.tool,
+          titre: item.title,
+          dateCreation: item.createdAt,
+          donneesEntree: JSON.stringify(item.details),
+          resultat: Object.keys(item.result).length > 0 ? JSON.stringify(item.result) : item.rawResult,
+        },
+      });
+      this.all.update((list) => [...list, item].sort((a, b) => b.id - a.id));
+    };
   }
 
   async clear(): Promise<void> {
@@ -196,7 +213,7 @@ export class HistoryService {
 
     let title = d.title;
     const options = d.details["options"];
-    if (d.tool === "draw" && Array.isArray(options)) {
+    if ((d.tool === "draw" || d.tool === "wheel") && Array.isArray(options)) {
       title = this.i18n.t(options.length === 1 ? "draw.historyOne" : "draw.historyOther", { count: options.length });
     }
 

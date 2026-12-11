@@ -48,27 +48,49 @@
               (input)="setLabel(camp.key, i, $any($event.target).value)"
               [attr.aria-label]="i18n.t('pc.argAria', { camp: camp.name, n: i + 1 })"
             />
-            <div class="seg" role="group" [attr.aria-label]="i18n.t('pc.weightAria', { n: i + 1 })">
-              @for (w of weights; track w.value) {
-                <button
-                  type="button"
-                  [class.on]="a.weight === w.value"
-                  [attr.aria-pressed]="a.weight === w.value"
-                  (click)="setWeight(camp.key, i, w.value)"
-                >
-                  {{ i18n.t(w.key) }}
-                </button>
-              }
+            <div class="tools">
+              <input
+                type="range"
+                class="weight"
+                min="1"
+                max="10"
+                step="1"
+                [value]="a.weight"
+                (input)="setWeight(camp.key, i, +$any($event.target).value)"
+                [attr.aria-label]="i18n.t('pc.weightAria', { n: i + 1 })"
+                [attr.aria-valuetext]="i18n.t('pc.weightText', { w: a.weight })"
+              />
+              <output class="weight-value" aria-hidden="true">{{ a.weight }}</output>
+              <button
+                type="button"
+                class="mv"
+                (click)="move(camp.key, i, -1)"
+                [disabled]="i === 0"
+                [attr.aria-label]="i18n.t('pc.moveUpAria', { camp: camp.name, n: i + 1 })"
+                [title]="i18n.t('pc.moveUp')"
+              >
+                ▲
+              </button>
+              <button
+                type="button"
+                class="mv"
+                (click)="move(camp.key, i, 1)"
+                [disabled]="i === camp.args.length - 1"
+                [attr.aria-label]="i18n.t('pc.moveDownAria', { camp: camp.name, n: i + 1 })"
+                [title]="i18n.t('pc.moveDown')"
+              >
+                ▼
+              </button>
+              <button
+                type="button"
+                class="rm"
+                (click)="remove(camp.key, i)"
+                [attr.aria-label]="i18n.t('pc.removeAria', { camp: camp.name, n: i + 1 })"
+                [title]="i18n.t('pc.remove')"
+              >
+                ✕
+              </button>
             </div>
-            <button
-              type="button"
-              class="rm"
-              (click)="remove(camp.key, i)"
-              [attr.aria-label]="i18n.t('pc.removeAria', { camp: camp.name, n: i + 1 })"
-              [title]="i18n.t('pc.remove')"
-            >
-              ✕
-            </button>
           </div>
         }
         <button type="button" class="add" (click)="add(camp.key)">{{ i18n.t("pc.add") }}</button>
@@ -81,7 +103,7 @@
   </div>
 
   @if (evaluation(); as ev) {
-    <section class="verdict" aria-live="polite" aria-atomic="true" [attr.aria-label]="i18n.t('pc.verdictAria')">
+    <section class="verdict reveal" aria-live="polite" aria-atomic="true" [attr.aria-label]="i18n.t('pc.verdictAria')">
       <h2>{{ i18n.t("verdict." + ev.verdictKey) }}</h2>
       <div class="bar" aria-hidden="true">
         <span
@@ -91,6 +113,20 @@
           "
         ></span>
       </div>
+      @if (ev.topPour || ev.topContre) {
+        <ul class="tops">
+          @if (ev.topPour) {
+            <li>
+              <span class="tops-label">{{ i18n.t("pc.topPour") }}</span> {{ ev.topPour }}
+            </li>
+          }
+          @if (ev.topContre) {
+            <li>
+              <span class="tops-label">{{ i18n.t("pc.topContre") }}</span> {{ ev.topContre }}
+            </li>
+          }
+        </ul>
+      }
       <p class="scores">
         {{ i18n.t("pc.scores", { pour: ev.scorePour, contre: ev.scoreContre, ecart: ev.ecartPct.toFixed(1) }) }}
       </p>

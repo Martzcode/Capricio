@@ -6,17 +6,13 @@ import { readReopen } from "../../services/reopen";
 import { ProsConsArg, ProsConsEvaluation, ProsConsService } from "../../services/pros-cons.service";
 import { ToastService } from "../../services/toast.service";
 
-const WEIGHTS = [
-  { value: 1, key: "pc.wLow" },
-  { value: 2, key: "pc.wMid" },
-  { value: 3, key: "pc.wHigh" },
-] as const;
+const DEFAULT_WEIGHT = 5;
 
 type Camp = "pros" | "cons";
 
 /**
  * F5 — Pour/contre pondéré MVP (§8.1) : titre, 2 colonnes dynamiques, poids
- * Faible/Moyen/Fort, verdict Rust + garde-fou. Le résultat est effacé à chaque
+ * de 1 à 10, verdict Rust + garde-fou. Le résultat est effacé à chaque
  * modification (jamais de verdict périmé affiché).
  */
 @Component({
@@ -32,10 +28,9 @@ export class ProsConsComponent {
   readonly i18n = inject(I18nService);
 
   readonly title = signal("");
-  readonly pros = signal<ProsConsArg[]>([{ label: "", weight: 2 }]);
-  readonly cons = signal<ProsConsArg[]>([{ label: "", weight: 2 }]);
+  readonly pros = signal<ProsConsArg[]>([{ label: "", weight: DEFAULT_WEIGHT }]);
+  readonly cons = signal<ProsConsArg[]>([{ label: "", weight: DEFAULT_WEIGHT }]);
   readonly evaluation = signal<ProsConsEvaluation | null>(null);
-  readonly weights = WEIGHTS;
 
   /** Alerte biais : un seul camp rempli (§8.1). */
   readonly singleSided = computed(() => {
@@ -58,7 +53,9 @@ export class ProsConsComponent {
       (Array.isArray(v) ? v : []).flatMap((a: unknown) => {
         const o = a as { label?: unknown; weight?: unknown };
         const w = o?.weight;
-        return typeof o?.label === "string" && (w === 1 || w === 2 || w === 3) ? [{ label: o.label, weight: w }] : [];
+        return typeof o?.label === "string" && typeof w === "number" && Number.isInteger(w) && w >= 1 && w <= 10
+          ? [{ label: o.label, weight: w }]
+          : [];
       });
     const p = read(r.details["pros"]);
     const c = read(r.details["cons"]);
@@ -75,13 +72,24 @@ export class ProsConsComponent {
     this.update(camp, index, { label: value });
   }
 
-  setWeight(camp: Camp, index: number, weight: 1 | 2 | 3): void {
+  setWeight(camp: Camp, index: number, weight: number): void {
     this.update(camp, index, { weight });
   }
 
   add(camp: Camp): void {
     const list = (camp === "pros" ? this.pros : this.cons)();
-    (camp === "pros" ? this.pros : this.cons).set([...list, { label: "", weight: 2 }]);
+    (camp === "pros" ? this.pros : this.cons).set([...list, { label: "", weight: DEFAULT_WEIGHT }]);
+    this.evaluation.set(null);
+  }
+
+  /** Déplace un argument vers le haut (-1) ou le bas (+1) de sa colonne. */
+  move(camp: Camp, index: number, delta: -1 | 1): void {
+    const set = camp === "pros" ? this.pros : this.cons;
+    const target = index + delta;
+    const list = [...set()];
+    if (target < 0 || target >= list.length) return;
+    [list[index], list[target]] = [list[target], list[index]];
+    set.set(list);
     this.evaluation.set(null);
   }
 

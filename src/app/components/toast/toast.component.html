@@ -1,3 +1,8 @@
 @if (toast.message()) {
-  <p class="toast" [class.leaving]="toast.leaving()" role="alert">{{ toast.message() }}</p>
+  <div class="toast" [class.leaving]="toast.leaving()" role="alert">
+    <span>{{ toast.message() }}</span>
+    @if (toast.action(); as a) {
+      <button type="button" class="toast-action" (click)="toast.runAction()">{{ a.label }}</button>
+    }
+  </div>
 }

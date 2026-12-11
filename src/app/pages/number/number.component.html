@@ -24,20 +24,32 @@
     <label>
       {{ i18n.t("number.min") }}
       <input
+        id="number-min"
         type="number"
-        [value]="min()"
+        [value]="initial.min"
         (input)="setBound('min', $any($event.target).value)"
         [attr.aria-label]="i18n.t('number.min')"
+        [attr.aria-invalid]="errors().min ? 'true' : null"
+        [attr.aria-describedby]="errors().min ? 'number-min-err' : null"
       />
+      @if (errors().min; as e) {
+        <span id="number-min-err" class="err" role="alert">{{ e }}</span>
+      }
     </label>
     <label>
       {{ i18n.t("number.max") }}
       <input
+        id="number-max"
         type="number"
-        [value]="max()"
+        [value]="initial.max"
         (input)="setBound('max', $any($event.target).value)"
         [attr.aria-label]="i18n.t('number.max')"
+        [attr.aria-invalid]="errors().max ? 'true' : null"
+        [attr.aria-describedby]="errors().max ? 'number-max-err' : null"
       />
+      @if (errors().max; as e) {
+        <span id="number-max-err" class="err" role="alert">{{ e }}</span>
+      }
     </label>
     <label class="check">
       <input
@@ -52,13 +64,13 @@
   </form>
 
   <div class="stage" aria-live="polite" aria-atomic="true">
-    @if (value() !== null) {
-      <p class="big">{{ value() }}</p>
+    @if (shown() !== null) {
+      <p class="big" [class.rolling]="rolling()" [class.reveal]="!rolling()">{{ shown() }}</p>
     }
   </div>
 
   <div class="actions">
-    <button type="button" class="btn-primary" (click)="draw()">
+    <button type="button" class="btn-primary" (click)="draw()" [disabled]="rolling()">
       {{ value() === null ? i18n.t("number.draw") : i18n.t("number.drawMore") }}
     </button>
   </div>

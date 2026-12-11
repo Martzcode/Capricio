@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from "@angular/core";
-import { RouterLink } from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 import { ConfirmDialogComponent } from "../../components/confirm-dialog/confirm-dialog.component";
+import { OnboardingComponent } from "../../components/onboarding/onboarding.component";
 import { RecentListComponent } from "../../components/recent-list/recent-list.component";
 import { ToolTileComponent, ToolDef } from "../../components/tool-tile/tool-tile.component";
 import { HistoryService } from "../../services/history.service";
@@ -18,7 +19,7 @@ const TUTORIAL_KEY = "hideTutorial";
  */
 @Component({
   selector: "app-home",
-  imports: [RouterLink, ToolTileComponent, RecentListComponent, ConfirmDialogComponent],
+  imports: [RouterLink, ToolTileComponent, RecentListComponent, ConfirmDialogComponent, OnboardingComponent],
   templateUrl: "./home.component.html",
   styleUrl: "./home.component.css",
 })
@@ -27,6 +28,7 @@ export class HomeComponent {
   private readonly toast = inject(ToastService);
   readonly i18n = inject(I18nService);
   private readonly settings = inject(SettingsService);
+  private readonly router = inject(Router);
   readonly showTutorial = computed(() => this.settings.get(TUTORIAL_KEY) !== "1");
   readonly showClearConfirm = signal(false);
 
@@ -40,6 +42,13 @@ export class HomeComponent {
       route: "/number",
     },
     { id: "draw", title: this.i18n.t("tools.draw"), desc: this.i18n.t("tools.drawDesc"), icon: "☰", route: "/draw" },
+    {
+      id: "wheel",
+      title: this.i18n.t("tools.wheel"),
+      desc: this.i18n.t("tools.wheelDesc"),
+      icon: "◎",
+      route: "/wheel",
+    },
   ]);
   readonly slowTools = computed<ToolDef[]>(() => [
     {
@@ -53,6 +62,13 @@ export class HomeComponent {
 
   dismissTutorial(): void {
     void this.settings.set(TUTORIAL_KEY, "1");
+  }
+
+  /** Fin du parcours : ouvre le tirage au sort avec une liste d'exemple prête à tirer. */
+  tryExample(): void {
+    this.dismissTutorial();
+    const options = this.i18n.t("onboarding.exampleOptions").split("\n");
+    void this.router.navigate(["/draw"], { state: { reopen: { title: "", details: { options, count: 1 } } } });
   }
 
   /** Corbeille "Tout l'historique" : effacement complet après confirmation (F6 §5.3). */

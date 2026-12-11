@@ -58,7 +58,7 @@
       <h2>{{ i18n.t("draw.result") }}</h2>
       <ul>
         @for (w of winners(); track $index) {
-          <li class="winner-card">{{ w }}</li>
+          <li class="winner-card reveal" [style.animation-delay.ms]="$index * 140">{{ w }}</li>
         }
       </ul>
       @if (withoutReplacement()) {

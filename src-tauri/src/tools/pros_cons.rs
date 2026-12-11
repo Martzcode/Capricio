@@ -1,10 +1,11 @@
-//! Pour/contre pondéré MVP (§8.1) : poids 3 niveaux (Faible=1, Moyen=2, Fort=3).
+//! Pour/contre pondéré (§8.1) : poids de 1 (faible) à 10 (déterminant).
 //! Verdict : "Plutôt pour" / "Plutôt contre" / "Équilibré" (écart < 10 %) /
 //! "Indécis" (aucun argument). Le résultat reste une aide (cf. garde-fou UI).
 use serde::{Deserialize, Serialize};
 
 const MAX_ARGS_PER_SIDE: usize = 50;
 const MAX_LABEL_LEN: usize = 200;
+const MAX_WEIGHT: u8 = 10;
 const MAX_TITLE_LEN: usize = 120;
 const BALANCE_THRESHOLD_PCT: f32 = 10.0;
 
@@ -23,9 +24,13 @@ pub struct Evaluation {
     pub verdict: String,
     /// Clé stable (for/against/balanced/undecided) pour localiser côté frontend.
     pub verdict_key: &'static str,
+    /// Argument le plus lourd du camp « pour » (premier en cas d'égalité).
+    pub top_pour: Option<String>,
+    /// Argument le plus lourd du camp « contre ».
+    pub top_contre: Option<String>,
 }
 
-fn checked_args(args: &[Arg], lang: Option<&str>) -> Result<Vec<u32>, String> {
+fn checked_args(args: &[Arg], lang: Option<&str>) -> Result<Vec<(String, u32)>, String> {
     if args.len() > MAX_ARGS_PER_SIDE {
         return Err(match lang.unwrap_or("fr") {
             "en" => format!("At most {MAX_ARGS_PER_SIDE} arguments per side."),
@@ -46,18 +51,29 @@ fn checked_args(args: &[Arg], lang: Option<&str>) -> Result<Vec<u32>, String> {
                     "Jedes Argument braucht eine Bezeichnung.",
                 ));
             }
-            if !(1..=3).contains(&a.weight) {
+            if !(1..=MAX_WEIGHT).contains(&a.weight) {
                 return Err(super::tr(
                     lang,
-                    "Poids invalide (1 = Faible, 2 = Moyen, 3 = Fort).",
-                    "Invalid weight (1 = Low, 2 = Medium, 3 = High).",
-                    "Peso no válido (1 = Bajo, 2 = Medio, 3 = Alto).",
-                    "Ungültige Gewichtung (1 = Niedrig, 2 = Mittel, 3 = Hoch).",
+                    "Poids invalide (de 1 à 10).",
+                    "Invalid weight (1 to 10).",
+                    "Peso no válido (de 1 a 10).",
+                    "Ungültige Gewichtung (1 bis 10).",
                 ));
             }
-            Ok(a.weight as u32)
+            Ok((label, a.weight as u32))
         })
         .collect()
+}
+
+/// Libellé de l'argument le plus lourd (le premier en cas d'égalité).
+fn top(args: &[(String, u32)]) -> Option<String> {
+    let mut best: Option<&(String, u32)> = None;
+    for a in args {
+        if best.is_none_or(|b| a.1 > b.1) {
+            best = Some(a);
+        }
+    }
+    best.map(|(label, _)| label.clone())
 }
 
 /// Verdicts localisés (mêmes clés que le frontend `verdict.*`).
@@ -107,8 +123,8 @@ pub fn evaluate(
     let (v_pour, v_contre, v_equilibre, v_indecis) = verdicts(lang);
     let pour = checked_args(pros, lang)?;
     let contre = checked_args(cons, lang)?;
-    let score_pour: u32 = pour.iter().sum();
-    let score_contre: u32 = contre.iter().sum();
+    let score_pour: u32 = pour.iter().map(|a| a.1).sum();
+    let score_contre: u32 = contre.iter().map(|a| a.1).sum();
     let total = score_pour + score_contre;
     if total == 0 {
         return Ok(Evaluation {
@@ -117,6 +133,8 @@ pub fn evaluate(
             ecart_pct: 0.0,
             verdict: v_indecis.into(),
             verdict_key: "undecided",
+            top_pour: None,
+            top_contre: None,
         });
     }
     let ecart_pct = (score_pour as f32 - score_contre as f32).abs() / total as f32 * 100.0;
@@ -133,6 +151,8 @@ pub fn evaluate(
         ecart_pct,
         verdict: verdict.into(),
         verdict_key,
+        top_pour: top(&pour),
+        top_contre: top(&contre),
     })
 }
 
@@ -199,7 +219,23 @@ mod tests {
         assert!(evaluate("", &[arg("a", 1)], &[], None).is_err());
         assert!(evaluate("X", &[arg("", 1)], &[], None).is_err());
         assert!(evaluate("X", &[arg("a", 0)], &[], None).is_err());
-        assert!(evaluate("X", &[arg("a", 4)], &[], None).is_err());
+        assert!(evaluate("X", &[arg("a", 11)], &[], None).is_err());
+    }
+
+    #[test]
+    fn accepts_fine_scale_and_reports_top_arguments() {
+        let r = evaluate(
+            "X",
+            &[arg("a", 3), arg("b", 10), arg("c", 10)],
+            &[arg("z", 7)],
+            None,
+        )
+        .unwrap();
+        assert_eq!((r.score_pour, r.score_contre), (23, 7));
+        assert_eq!(r.top_pour.as_deref(), Some("b"));
+        assert_eq!(r.top_contre.as_deref(), Some("z"));
+        let none = evaluate("X", &[], &[], None).unwrap();
+        assert!(none.top_pour.is_none() && none.top_contre.is_none());
     }
 
     #[test]

@@ -4,7 +4,7 @@
 //! Les tables détaillées V2 (`template`, `matrix_*`) viendront en migration.
 use chrono::Utc;
 use rusqlite::{Connection, params};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Mutex;
 
@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS schema_version(version INTEGER PRIMARY KEY);
 INSERT OR IGNORE INTO schema_version(version) VALUES (1);
 ";
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Decision {
     pub id: i64,
@@ -74,6 +74,24 @@ pub fn save(
     )
     .map_err(|e| format!("Sauvegarde impossible : {e}"))?;
     Ok(conn.last_insert_rowid())
+}
+
+/// Réinsère une décision supprimée avec son identifiant et sa date d'origine (annulation).
+pub fn restore(conn: &Connection, d: &Decision) -> Result<(), String> {
+    conn.execute(
+        "INSERT INTO decision(id, type_outil, titre, date_creation, donnees_entree, resultat)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        params![
+            d.id,
+            d.type_outil,
+            d.titre,
+            d.date_creation,
+            d.donnees_entree,
+            d.resultat
+        ],
+    )
+    .map_err(|e| format!("Restauration impossible : {e}"))?;
+    Ok(())
 }
 
 pub fn list(conn: &Connection, limit: i64, offset: i64) -> Result<Vec<Decision>, String> {
@@ -163,6 +181,16 @@ mod tests {
         assert_eq!(list(&conn, 100, 0).unwrap().len(), 1);
         clear(&conn).unwrap();
         assert!(list(&conn, 100, 0).unwrap().is_empty());
+    }
+
+    #[test]
+    fn restore_keeps_id_and_date() {
+        let conn = mem();
+        let id = save(&conn, "coin", "t", "{}", "{}").unwrap();
+        let before = list(&conn, 10, 0).unwrap().remove(0);
+        delete(&conn, id).unwrap();
+        restore(&conn, &before).unwrap();
+        assert_eq!(list(&conn, 10, 0).unwrap(), vec![before]);
     }
 
     #[test]

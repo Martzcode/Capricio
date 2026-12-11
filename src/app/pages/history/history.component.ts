@@ -26,6 +26,7 @@ export class HistoryComponent {
     { id: "coin", key: "tools.coin" },
     { id: "number", key: "tools.number" },
     { id: "draw", key: "tools.draw" },
+    { id: "wheel", key: "tools.wheel" },
     { id: "pros-cons", key: "tools.prosCons" },
   ];
   readonly filtered = computed(() => {
@@ -39,13 +40,13 @@ export class HistoryComponent {
           (q === "" || `${d.tool} ${d.title} ${d.result}`.toLowerCase().includes(q)),
       );
   });
-  readonly pendingDelete = signal<number | null>(null);
   readonly showClearConfirm = signal(false);
 
   private readonly routes: Record<string, string> = {
     coin: "/coin",
     number: "/number",
     draw: "/draw",
+    wheel: "/wheel",
     "pros-cons": "/pros-cons",
   };
 
@@ -72,16 +73,14 @@ export class HistoryComponent {
     }
   }
 
-  askDelete(id: number): void {
-    this.pendingDelete.set(id);
-  }
-
-  async confirmDelete(): Promise<void> {
-    const id = this.pendingDelete();
-    this.pendingDelete.set(null);
-    if (id === null) return;
+  /** Suppression immédiate, annulable depuis le toast. */
+  async remove(id: number): Promise<void> {
     try {
-      await this.history.remove(id);
+      const undo = await this.history.remove(id);
+      this.toast.show(this.i18n.t("history.deleted"), "info", 6000, {
+        label: this.i18n.t("toast.undo"),
+        run: () => void undo().catch(() => this.toast.show(this.i18n.t("history.restoreError"), "error")),
+      });
     } catch {
       this.toast.show(this.i18n.t("history.deleteError"), "error");
     }

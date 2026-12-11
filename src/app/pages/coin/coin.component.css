@@ -215,8 +215,13 @@
 
 .winner {
   margin: 0;
-  font-size: 1.6rem;
+  padding: 6px 22px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  font-size: 1.8rem;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .hint {
