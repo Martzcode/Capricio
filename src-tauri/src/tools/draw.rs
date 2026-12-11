@@ -20,10 +20,17 @@ pub fn draw(
 ) -> Result<DrawResult, String> {
     let clean: Vec<String> = options
         .iter()
-        .map(|o| o.trim().chars().take(MAX_LABEL_LEN).collect::<String>())
+        .map(|o| o.trim().to_string())
         .filter(|o| !o.is_empty())
-        .take(MAX_OPTIONS + 1)
         .collect();
+    if clean.len() > MAX_OPTIONS || clean.iter().any(|o| o.chars().count() > MAX_LABEL_LEN) {
+        return Err(match lang.unwrap_or("fr") {
+            "en" => format!("At most {MAX_OPTIONS} options of {MAX_LABEL_LEN} characters."),
+            "es" => format!("Como máximo {MAX_OPTIONS} opciones de {MAX_LABEL_LEN} caracteres."),
+            "de" => format!("Höchstens {MAX_OPTIONS} Optionen mit je {MAX_LABEL_LEN} Zeichen."),
+            _ => format!("Au plus {MAX_OPTIONS} options de {MAX_LABEL_LEN} caractères."),
+        });
+    }
     if clean.is_empty() {
         return Err(super::tr(
             lang,
@@ -62,18 +69,9 @@ pub fn draw(
             _ => format!("Au plus {max} à tirer pour {n} options. Laissez-en au moins 1."),
         });
     }
-    if count > clean.len() {
-        return Err(super::tr(
-            lang,
-            "Réduisez le nombre à tirer ou ajoutez des options.",
-            "Reduce the number to draw or add options.",
-            "Reduzca el número a sortear o añada opciones.",
-            "Reduzieren Sie die Anzahl oder fügen Sie Optionen hinzu.",
-        ));
-    }
     let mut rng = rand::rng();
     let winners: Vec<String> = if without_replacement {
-        clean.choose_multiple(&mut rng, count).cloned().collect()
+        clean.sample(&mut rng, count).cloned().collect()
     } else {
         (0..count)
             .filter_map(|_| clean.choose(&mut rng).cloned())

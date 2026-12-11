@@ -26,13 +26,13 @@ export class WindowControlsService {
     }
   }
 
-  /** Déplacement natif au clic-glisser (complète data-tauri-drag-region, fiable y c. Wayland). */
-  async startDragging(): Promise<void> {
+  /** Suit les changements d'état natifs (double-clic barre, raccourcis système). */
+  async watch(): Promise<void> {
     if (!this.isTauri) return;
     try {
-      await getCurrentWindow().startDragging();
-    } catch (e) {
-      console.error("[titlebar] startDragging refusé (permission ?)", e);
+      await getCurrentWindow().onResized(() => void this.refresh());
+    } catch {
+      /* événement indisponible */
     }
   }
 

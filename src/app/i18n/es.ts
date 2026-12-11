@@ -109,6 +109,10 @@ export const es: Record<string, string> = {
   "pc.evaluate": "Ver el veredicto",
   "pc.verdictAria": "Veredicto",
   "pc.scores": "Pros {pour} · Contras {contre} · diferencia {ecart} %",
+  "verdict.for": "Más bien a favor",
+  "verdict.against": "Más bien en contra",
+  "verdict.balanced": "Equilibrado",
+  "verdict.undecided": "Indeciso",
   "pc.disclaimer": "Esto refleja los argumentos introducidos, una ayuda, no una verdad.",
   "pc.error": "Evaluación imposible.",
 

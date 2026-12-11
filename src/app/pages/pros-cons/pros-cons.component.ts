@@ -83,9 +83,10 @@ export class ProsConsComponent {
       );
       this.evaluation.set(res);
       await this.history.add({
-        tool: this.i18n.t("tools.prosCons"),
+        tool: "pros-cons",
         title: this.title().trim(),
         resume: `${res.verdict} (${res.scorePour} vs ${res.scoreContre})`,
+        extra: { verdictKey: res.verdictKey, pour: res.scorePour, contre: res.scoreContre },
         details: { pros: this.nonEmpty(this.pros()), cons: this.nonEmpty(this.cons()), evaluation: res },
       });
     } catch (e) {

@@ -68,7 +68,7 @@
 
   @if (evaluation(); as ev) {
     <section class="verdict" aria-live="polite" aria-atomic="true" [attr.aria-label]="i18n.t('pc.verdictAria')">
-      <h2>{{ ev.verdict }}</h2>
+      <h2>{{ i18n.t("verdict." + ev.verdictKey) }}</h2>
       <div class="bar" aria-hidden="true">
         <span class="pour" [style.width.%]="ev.scorePour + ev.scoreContre === 0 ? 50 : (ev.scorePour / (ev.scorePour + ev.scoreContre)) * 100"></span>
       </div>

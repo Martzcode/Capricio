@@ -20,6 +20,13 @@ export class AppComponent implements OnInit, OnDestroy {
   /** §5.4 : Échap revient toujours à l'accueil. */
   @HostListener("document:keydown.escape")
   goHome(): void {
+    // Échap ferme d'abord dialogue/menu ouvert (et ne quitte pas un champ de saisie).
+    if (document.querySelector(".confirm-backdrop, .about-backdrop, .lang-menu")) return;
+    const active = document.activeElement;
+    if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || active instanceof HTMLSelectElement) {
+      active.blur();
+      return;
+    }
     void this.router.navigate(["/"]);
   }
 

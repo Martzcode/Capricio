@@ -29,19 +29,19 @@ export class NumberComponent {
   readonly value = signal<number | null>(null);
   readonly tail = signal<number[]>([]);
   private readonly drawn = new Set<number>();
+  /** Saisie invalide en cours par borne (signalée au tirage, pas à chaque frappe). */
+  private readonly invalid: Record<"min" | "max", string | null> = { min: null, max: null };
 
   setBound(which: "min" | "max", raw: string): void {
     const text = raw.trim();
-    if (!/^-?\d+$/.test(text)) {
-      this.toast.show(
-        text === ""
-          ? this.i18n.t("number.requiredInt")
-          : this.i18n.t("number.notInteger", { value: text }),
-        "error",
-      );
+    const v = Number.parseInt(text, 10);
+    if (!/^-?\d+$/.test(text) || !Number.isSafeInteger(v)) {
+      this.invalid[which] = text;
       return;
     }
-    const v = Number.parseInt(text, 10);
+    this.invalid[which] = null;
+    const current = which === "min" ? this.min() : this.max();
+    if (v !== current) this.drawn.clear();
     if (which === "min") this.min.set(v);
     else this.max.set(v);
   }
@@ -52,6 +52,16 @@ export class NumberComponent {
   }
 
   async draw(): Promise<void> {
+    for (const which of ["min", "max"] as const) {
+      const bad = this.invalid[which];
+      if (bad !== null) {
+        this.toast.show(
+          bad === "" ? this.i18n.t("number.requiredInt") : this.i18n.t("number.notInteger", { value: bad }),
+          "error",
+        );
+        return;
+      }
+    }
     const lo = this.min();
     const hi = this.max();
     try {
@@ -64,12 +74,14 @@ export class NumberComponent {
         }
         let guard = 0;
         while (this.drawn.has(v) && guard++ < 100) v = (await this.drawFresh(lo, hi));
+        // Repli garanti : première valeur libre à partir de v (la plage n'est pas épuisée).
+        for (let i = 0; this.drawn.has(v) && i < span; i++) v = v >= hi ? lo : v + 1;
         this.drawn.add(v);
       }
       this.value.set(v);
       this.tail.update((t) => [v, ...t].slice(0, 5));
       await this.history.add({
-        tool: this.i18n.t("tools.number"),
+        tool: "number",
         title: `${lo} – ${hi}`,
         resume: String(v),
         details: { min: lo, max: hi, value: v },

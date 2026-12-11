@@ -35,11 +35,7 @@ export class TitlebarComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     await this.win.refresh();
-  }
-
-  /** Clic gauche maintenu sur la zone de drag => déplace la fenêtre (bouton gauche seul). */
-  onDragMouseDown(event: MouseEvent): void {
-    if (event.button === 0) void this.win.startDragging();
+    void this.win.watch();
   }
 
   /** Un seul bouton cycle : clair → sombre → auto (§3 sobriété). */

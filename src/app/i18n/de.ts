@@ -109,6 +109,10 @@ export const de: Record<string, string> = {
   "pc.evaluate": "Fazit ansehen",
   "pc.verdictAria": "Fazit",
   "pc.scores": "Pro {pour} · Contra {contre} · Differenz {ecart} %",
+  "verdict.for": "Eher dafür",
+  "verdict.against": "Eher dagegen",
+  "verdict.balanced": "Ausgeglichen",
+  "verdict.undecided": "Unentschieden",
   "pc.disclaimer": "Dies spiegelt Ihre eingegebenen Argumente wider, eine Hilfe, keine Wahrheit.",
   "pc.error": "Auswertung nicht möglich.",
 

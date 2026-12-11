@@ -2,6 +2,17 @@
 
 Entrées écrites manuellement à chaque release (version `YYYY.MM.xx`, tri décroissant).
 
+## [2026.12.01]
+
+- Thème « auto » : suit désormais le changement de thème du système.
+- Échap ferme d'abord le dialogue ou le menu ouvert au lieu de revenir à l'accueil ; il ne quitte plus un champ de saisie.
+- Nombre aléatoire : « sans répétition » ne renvoie plus de doublon ; saisies invalides signalées au tirage ; mémoire réinitialisée au changement de bornes.
+- Tirage au sort : erreur explicite au-delà de 500 options ou 200 caractères (plus de perte silencieuse).
+- Historique : outil, titre, verdict et date suivent la langue courante.
+- Pile ou face : l'entrée d'historique n'est plus perdue si on quitte pendant l'animation.
+- Barre de titre : l'icône agrandir/restaurer reste synchronisée.
+- Content Security Policy activée.
+
 ## [2026.10.02]
 
 - Pile ou face : suppression de la mention « Côté 1 = logo · Côté 2 = nom ».

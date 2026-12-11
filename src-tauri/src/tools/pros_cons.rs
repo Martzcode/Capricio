@@ -21,6 +21,8 @@ pub struct Evaluation {
     pub score_contre: u32,
     pub ecart_pct: f32,
     pub verdict: String,
+    /// Clé stable (for/against/balanced/undecided) pour localiser côté frontend.
+    pub verdict_key: &'static str,
 }
 
 fn checked_args(args: &[Arg], lang: Option<&str>) -> Result<Vec<u32>, String> {
@@ -104,21 +106,23 @@ pub fn evaluate(
             score_contre: 0,
             ecart_pct: 0.0,
             verdict: v_indecis.into(),
+            verdict_key: "undecided",
         });
     }
     let ecart_pct = (score_pour as f32 - score_contre as f32).abs() / total as f32 * 100.0;
-    let verdict = if ecart_pct < BALANCE_THRESHOLD_PCT {
-        v_equilibre
+    let (verdict, verdict_key) = if ecart_pct < BALANCE_THRESHOLD_PCT {
+        (v_equilibre, "balanced")
     } else if score_pour > score_contre {
-        v_pour
+        (v_pour, "for")
     } else {
-        v_contre
+        (v_contre, "against")
     };
     Ok(Evaluation {
         score_pour,
         score_contre,
         ecart_pct,
         verdict: verdict.into(),
+        verdict_key,
     })
 }
 
@@ -144,6 +148,7 @@ mod tests {
         .unwrap();
         assert_eq!((r.score_pour, r.score_contre), (9, 1));
         assert_eq!(r.verdict, "Plutôt pour");
+        assert_eq!(r.verdict_key, "for");
     }
 
     #[test]

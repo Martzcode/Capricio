@@ -7,7 +7,7 @@ import { ToastService } from "../../services/toast.service";
 
 /**
  * F4 — Tirage au sort (§7.3, §5.2) : 1 option/ligne, N à tirer, sans remise
- * optionnel, relance sur le reste. `Entrée` hors textarea = tirer.
+ * optionnel, relance sur le reste.
  */
 @Component({
   selector: "app-draw",
@@ -62,10 +62,9 @@ export class DrawComponent {
         // La suite se joue sur le reste : la zone reflète la liste restante.
         this.rawText.set(res.remaining.join("\n"));
       }
-      const n = options.length;
       await this.history.add({
-        tool: this.i18n.t("tools.draw"),
-        title: this.i18n.t(n === 1 ? "draw.historyOne" : "draw.historyOther", { count: n }),
+        tool: "draw",
+        title: "",
         resume: res.winners.join(", "),
         details: { options, count: this.count(), winners: res.winners },
       });

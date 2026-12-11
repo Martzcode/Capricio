@@ -1,4 +1,4 @@
-import { Component, OnDestroy, computed, inject, signal } from "@angular/core";
+import { Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { CoinService, CoinResult } from "../../services/coin.service";
 import { HistoryService } from "../../services/history.service";
@@ -17,12 +17,11 @@ const FLIP_MS = 700;
   templateUrl: "./coin.component.html",
   styleUrl: "./coin.component.css",
 })
-export class CoinComponent implements OnDestroy {
+export class CoinComponent {
   private readonly coin = inject(CoinService);
   private readonly history = inject(HistoryService);
   private readonly toast = inject(ToastService);
   readonly i18n = inject(I18nService);
-  private timer: ReturnType<typeof setTimeout> | undefined;
 
   readonly labelA = signal(this.i18n.t("coin.defaultA"));
   readonly labelB = signal(this.i18n.t("coin.defaultB"));
@@ -45,13 +44,13 @@ export class CoinComponent implements OnDestroy {
       const res = await this.coin.flip([this.labelA(), this.labelB()]);
       // Suspens = durée de l'animation ; nul si animations désactivées.
       const wait = this.animationsOff() ? 0 : FLIP_MS;
-      this.timer = setTimeout(() => {
+      setTimeout(() => {
         this.result.set(res);
         this.wonSide.set(res.index === 1 ? 1 : 0);
         this.flipping.set(false);
         this.history
           .add({
-            tool: this.i18n.t("tools.coin"),
+            tool: "coin",
             title: `${this.labelA()} / ${this.labelB()}`,
             resume: res.winner,
             details: { labels: [this.labelA(), this.labelB()], winner: res.winner },
@@ -64,10 +63,6 @@ export class CoinComponent implements OnDestroy {
       this.flipping.set(false);
       this.toast.show(typeof e === "string" ? e : this.i18n.t("coin.error"), "error");
     }
-  }
-
-  ngOnDestroy(): void {
-    clearTimeout(this.timer);
   }
 
   private animationsOff(): boolean {

@@ -21,7 +21,7 @@ pub fn draw_number(min: i64, max: i64, lang: Option<&str>) -> Result<NumberResul
             "Min muss strikt kleiner als Max sein.",
         ));
     }
-    if max - min > MAX_SPAN {
+    if max.checked_sub(min).is_none_or(|s| s > MAX_SPAN) {
         return Err(super::tr(
             lang,
             "Intervalle trop grand (1 milliard maximum).",

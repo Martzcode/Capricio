@@ -12,6 +12,7 @@ export interface ProsConsEvaluation {
   scoreContre: number;
   ecartPct: number;
   verdict: string;
+  verdictKey: "for" | "against" | "balanced" | "undecided";
 }
 
 /** F5 — Appel IPC `pros_cons_evaluate` (poids 1/2/3 côté Rust, échelle fine en V2). */

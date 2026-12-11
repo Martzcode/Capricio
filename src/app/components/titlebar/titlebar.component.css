@@ -39,6 +39,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  pointer-events: none; /* la zone de drag reçoit le clic (data-tauri-drag-region ignore les enfants) */
 }
 
 :host-context([data-theme="dark"]) .app-name {

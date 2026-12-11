@@ -9,10 +9,12 @@ const STORAGE_KEY = "capricio.theme";
 @Injectable({ providedIn: "root" })
 export class ThemeService {
   readonly choice = signal<ThemeChoice>(this.readStored());
+  private readonly systemQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  private readonly systemDark = signal(this.systemQuery.matches);
   readonly effective: ReturnType<typeof computed<EffectiveTheme>> = computed(() => {
     const c = this.choice();
     if (c !== "auto") return c;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    return this.systemDark() ? "dark" : "light";
   });
 
   constructor() {
@@ -20,9 +22,7 @@ export class ThemeService {
     effect(() => {
       document.documentElement.dataset["theme"] = this.effective();
     });
-    window
-      .matchMedia("(prefers-color-scheme: dark)")
-      .addEventListener("change", () => this.choice.update((c) => c)); // réévalue le computed
+    this.systemQuery.addEventListener("change", (e) => this.systemDark.set(e.matches));
   }
 
   set(choice: ThemeChoice): void {

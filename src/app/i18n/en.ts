@@ -109,6 +109,10 @@ export const en: Record<string, string> = {
   "pc.evaluate": "See the verdict",
   "pc.verdictAria": "Verdict",
   "pc.scores": "Pros {pour} · Cons {contre} · gap {ecart}%",
+  "verdict.for": "Rather for",
+  "verdict.against": "Rather against",
+  "verdict.balanced": "Balanced",
+  "verdict.undecided": "Undecided",
   "pc.disclaimer": "This reflects the arguments you entered, guidance, not truth.",
   "pc.error": "Evaluation failed.",
 

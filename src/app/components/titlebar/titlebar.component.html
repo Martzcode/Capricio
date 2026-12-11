@@ -1,10 +1,6 @@
 <header class="titlebar" role="banner" [attr.aria-label]="i18n.t('titlebar.banner')">
   <!-- Zone déplaçable (drag natif Tauri). Les boutons sont hors de cette zone. -->
-  <div
-    class="titlebar-drag"
-    data-tauri-drag-region
-    (mousedown)="onDragMouseDown($event)"
-  >
+  <div class="titlebar-drag" data-tauri-drag-region>
     <img class="app-logo" src="assets/logo.png" alt="Capricio" draggable="false" />
     <span class="app-name">Capricio</span>
   </div>

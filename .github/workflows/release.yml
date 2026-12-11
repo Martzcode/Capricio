@@ -158,9 +158,11 @@ jobs:
     needs: [version, build]
     runs-on: ubuntu-latest
     steps:
+      # Même commit que celui qui a été compilé : le tag désigne ce qui a été
+      # testé. Si main a avancé entre-temps, le push échoue (aucun numéro consommé).
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
 
       - name: Tamponner, committer, taguer
         run: |

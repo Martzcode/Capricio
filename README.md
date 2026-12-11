@@ -17,7 +17,7 @@ Capricio is a fast, offline-first desktop decision helper built with Tauri, Angu
 **Transverse:**
 - History — local chronological log, search & filters (V2)
 - Light / dark theme with system detection
-- Full keyboard navigation (Enter to redraw, Esc for home)
+- Full keyboard navigation (Enter to redraw on coin/number pages, Esc for home)
 - 100% offline, no account, no telemetry, no ads
 
 ## Tech Stack
