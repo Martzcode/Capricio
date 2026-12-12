@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Capricio, offline decision helper">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="0.6" stop-color="#101a2c"/>
+      <stop offset="1" stop-color="#14213d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#0066ff" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#0066ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowWarm" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff9000" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ff9000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4d94ff"/>
+      <stop offset="1" stop-color="#0066ff"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c7d3e3"/>
+    </linearGradient>
+    <filter id="markGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="14" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="320" rx="22" fill="url(#bg)"/>
+  <circle cx="1090" cy="40" r="260" fill="url(#glow)"/>
+  <circle cx="900" cy="300" r="200" fill="url(#glowWarm)"/>
+
+  <!-- Wheel rings -->
+  <g opacity="0.55" stroke="#26344d" stroke-width="1" fill="none">
+    <circle cx="1092" cy="160" r="132"/>
+    <circle cx="1092" cy="160" r="104" stroke-dasharray="4 8"/>
+    <circle cx="1092" cy="160" r="176" stroke-dasharray="2 12"/>
+  </g>
+  <g stroke="#26344d" stroke-width="1" opacity="0.55">
+    <path d="M 1092 28 V 56"/>
+    <path d="M 1092 264 V 292"/>
+    <path d="M 960 160 H 988"/>
+    <path d="M 1196 160 H 1224"/>
+  </g>
+
+  <!-- Mark: the Capricio "C" around its decision point -->
+  <g filter="url(#markGlow)" transform="translate(1092 160)">
+    <rect x="-92" y="-92" width="184" height="184" rx="46" fill="#121c2e" stroke="#2c3b55" stroke-width="4"/>
+    <path d="M 38 -38 A 54 54 0 1 0 38 38" fill="none" stroke="url(#mark)" stroke-width="24" stroke-linecap="round"/>
+    <circle cx="2" cy="0" r="16" fill="#ff9000"/>
+  </g>
+
+  <g transform="translate(72 70)">
+    <rect x="0" y="0" width="214" height="26" rx="13" fill="#16223a" stroke="#26344d"/>
+    <circle cx="16" cy="13" r="5" fill="#21c07a"/>
+    <text x="30" y="17" fill="#aebbd0" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" letter-spacing="2.2">STABLE · 100% OFFLINE</text>
+
+    <text x="0" y="112" fill="url(#title)" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="74" font-weight="800" letter-spacing="-2.5">Capricio</text>
+    <text x="3" y="150" fill="#ff9000" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="17" letter-spacing="5.4" font-weight="700">OFFLINE DECISION HELPER</text>
+    <text x="2" y="190" fill="#b3c0d3" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18">Coin · Number · Draw · Wheel · Pros &amp; Cons · History</text>
+
+    <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" letter-spacing="0.8">
+      <rect x="0" y="216" width="94" height="28" rx="14" fill="#131d31" stroke="#2c3b55"/>
+      <text x="18" y="234" fill="#c6d1e0">Tauri 2</text>
+      <rect x="104" y="216" width="74" height="28" rx="14" fill="#131d31" stroke="#2c3b55"/>
+      <text x="123" y="234" fill="#c6d1e0">Rust</text>
+      <rect x="188" y="216" width="118" height="28" rx="14" fill="#131d31" stroke="#2c3b55"/>
+      <text x="203" y="234" fill="#c6d1e0">Angular 22</text>
+      <rect x="316" y="216" width="84" height="28" rx="14" fill="#131d31" stroke="#2c3b55"/>
+      <text x="333" y="234" fill="#c6d1e0">SQLite</text>
+    </g>
+  </g>
+</svg>
