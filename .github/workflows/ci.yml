@@ -23,6 +23,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
+      - name: Guard the packaged style CSP
+        run: node scripts/check-csp.mjs
       - run: npm run build
 
   backend:

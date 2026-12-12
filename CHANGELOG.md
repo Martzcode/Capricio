@@ -2,6 +2,11 @@
 
 Entrées écrites manuellement à chaque release (version `YYYY.MM.xx`, tri décroissant).
 
+## [2026.12.05]
+
+- Application installée (Microsoft Store et installateur Windows) : l'interface retrouve tous ses styles. Les styles des écrans étaient bloqués par la politique de sécurité du contenu dans les versions empaquetées.
+- Outillage : la CI vérifie que cette politique ne peut plus bloquer les styles.
+
 ## [2026.12.02]
 
 - Tirage au sort : Entrée (ou Ctrl + Entrée dans la liste) lance le tirage.
